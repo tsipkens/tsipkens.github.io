@@ -1,5 +1,5 @@
 /* @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&&display=swap'); */
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&display=swap');
 
 :root {
   color-scheme: light dark;
@@ -30,10 +30,10 @@ html {
 body {
   margin: auto 0px;
   padding: 0px;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter Tight', sans-serif;
   font-weight: 400;
   font-size: 13pt;
-  transition: background-color 0.3s, color 0.3s;
+  transition: background-color 0.1s, color 0.1s;
   color: black;
   background-color: var(--background-color);
 }
@@ -107,7 +107,7 @@ body.dark-theme .clickable-year {
 
 .clickable-year .year-toggle-icon {
   font-size: 16pt;
-  transition: transform 0.3s ease;
+  transition: transform 0.1s ease;
 }
 
 .pub-year-group.collapsed .clickable-year .year-toggle-icon {
@@ -121,7 +121,7 @@ body.dark-theme .clickable-year {
 a {
   color: var(--c1);
   cursor: pointer;
-  transition: all 0.3s ease 0s;
+  transition: all 0.1s ease 0s;
   text-decoration: none;
 }
 
@@ -181,7 +181,7 @@ body.dark-theme #colorbar {
     position: fixed;
     top: 0;
     width: 100%;
-    transition: background-color 0.3s, border-color 0.3s;
+    transition: background-color 0.1s, border-color 0.1s;
     overflow-y: hidden;
     box-shadow: 0px 0px 10px #F0F0F0;
     border-bottom: var(--background-color) 1px solid;
@@ -216,7 +216,7 @@ div.post-header a {
   margin-left: 15px;
   line-height: 34px;
   color: #222;
-  transition: color 0.3s ease 0s;
+  transition: color 0.1s ease 0s;
   padding-bottom: 2px;
 }
 
@@ -248,7 +248,7 @@ button.light-dark-toggle {
   position: relative;
   cursor: pointer;
   padding: 3px;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.1s ease;
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
@@ -265,7 +265,7 @@ button.light-dark-toggle .toggle-thumb {
   border-radius: 50%;
   position: absolute;
   left: 3px;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+  transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.1s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -310,7 +310,7 @@ body.dark-theme #moon {
 h1 {
   font-size: 50pt;
   font-weight: 300;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter Tight', sans-serif;
   margin-top: 30px;
 }
 
@@ -340,8 +340,8 @@ input {
   border: 1.5px solid #CCC;
   border-radius: 6px;
   font-size: 13pt;
-  transition: border 0.3s, box-shadow 0.3s;
-  font-family: 'Inter', sans-serif;
+  transition: border 0.1s, box-shadow 0.1s;
+  font-family: 'Inter Tight', sans-serif;
   font-weight: 400;
   color: black;
 }
@@ -390,7 +390,7 @@ a.a-icon i {
   display: inline-block;
   color: black;
   font-size: 35px;
-  transition: color 0.3s;
+  transition: color 0.1s;
   padding-right: 5px;
 }
 
@@ -612,7 +612,7 @@ body.dark-theme .horz-list .active {
 
 .little-icon i {
   color: var(--c1);
-  transition: color 0.3s;
+  transition: color 0.1s;
 }
 
 body.dark-theme .little-icon i {

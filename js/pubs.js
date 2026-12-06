@@ -134,7 +134,7 @@
      ====================================================================== */
 
   const EMPTY = '<p class="empty">No matching items.</p>';
-  const OPEN_YEARS = 5;   // most recent years shown expanded; older years start collapsed
+  const OPEN_YEARS = 3;   // most recent years shown expanded; older years start collapsed
 
   const card = (inner, cls = '') => `<li class="list-entry${cls}">${inner}</li>`;
   const grid = cards => `<ul class="pub-grid">${cards.join('')}</ul>`;
@@ -152,7 +152,7 @@
       const open = expandAll || i < OPEN_YEARS;
       return `<section class="pub-year-group${open ? '' : ' collapsed'}">
         <h3 class="year-head"><button type="button" aria-expanded="${open}" aria-controls="yr-${esc(year)}">
-          <span>${esc(year)}<span class="num">${group.length}</span></span><i class="fas fa-chevron-down year-toggle-icon" aria-hidden="true"></i>
+          <span>${esc(year)}<span class="num">(${group.length})</span></span><i class="fas fa-chevron-down year-toggle-icon" aria-hidden="true"></i>
         </button></h3>
         <div class="pub-body" id="yr-${esc(year)}"><div class="pub-clip">${grid(group.map(cards))}</div></div>
       </section>`;

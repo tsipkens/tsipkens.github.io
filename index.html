@@ -16,11 +16,18 @@
    <meta property="og:site_name" content="Timothy Sipkens | Aerosol scientist and researcher">
    <meta property="og:description" content="Timothy A. Sipkens is a Canadian researcher and aerosol scientist with a particular focus on inverse problems and data analysis.">
    <meta name="viewport" content="width=device-width, initial-scale=1">
+   <meta name="theme-color" content="#FFFFFF">
    <link rel="canonical" href="https://tsipkens.github.io">
+   <link rel="icon" type="image/svg+xml" href="ico/favicon.svg">
+   <link rel="icon" type="image/png" href="ico/favicon.png">
 
-   <!-- jQuery & AOS Stylesheets -->
+   <!-- Outfit -->
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+   <!-- jQuery -->
    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js" defer></script>
-   <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css">
 
    <!-- FontAwesome Icons -->
    <script src="https://kit.fontawesome.com/58cf1bb60d.js" crossorigin="anonymous" defer></script>
@@ -31,128 +38,120 @@
    <!-- Publication & GitHub scripts combined -->
    <script type="text/javascript" src="js/pubs.js" defer></script>
 
-   <link rel="icon" type="image/png" href="ico/favicon.png">
-   <link href="https://fonts.cdnfonts.com/css/gotham-narrow" rel="stylesheet">
-   <link href="https://fonts.cdnfonts.com/css/gotham" rel="stylesheet">
    <link href="style.css" rel="stylesheet">
    <meta name="color-scheme" content="light dark">
 
    <script>
+      /* Theme: saved choice first, then the system setting. Runs before first paint so there is no flash. */
       const prefersDarkScheme = window.matchMedia("(prefers-color-scheme: dark)");
       var dark = prefersDarkScheme.matches;
+      try { const saved = localStorage.getItem("theme"); if (saved) dark = saved === "dark"; } catch (e) {}
+      document.documentElement.classList.toggle("dark-theme", dark);
+
+      function applyTheme() {
+         document.documentElement.classList.toggle("dark-theme", dark);
+         if (document.body) document.body.classList.toggle("dark-theme", dark);
+         const sw = document.getElementById("theme");
+         if (sw) sw.setAttribute("aria-checked", String(dark));
+         const meta = document.querySelector('meta[name="theme-color"]');
+         if (meta) meta.setAttribute("content", dark ? "#0F1411" : "#FFFFFF");
+      }
 
       function toggleNight() {
          dark = !dark;
-         document.body.classList.toggle("dark-theme");
-         if (dark) {
-            document.querySelector(':root').style.setProperty('--background-color', '#212121');
-            document.querySelector(':root').style.setProperty('--foreground-color', '#F3F2EE');
-         } else {
-            document.querySelector(':root').style.setProperty('--background-color', '#FDFDFD');
-            document.querySelector(':root').style.setProperty('--foreground-color', '#0B0B0C');
-         }
+         try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+         applyTheme();
          scrollFunction();
-      };
+      }
+
+      prefersDarkScheme.addEventListener("change", function (e) {
+         let saved = null;
+         try { saved = localStorage.getItem("theme"); } catch (err) {}
+         if (!saved) { dark = e.matches; applyTheme(); }
+      });
    </script>
 </head>
-<body onload="if (dark) { dark = !dark; toggleNight(); }" id="body">
+<body>
 
-   <div id="header">
-      <div id="colorbar"></div>
-      <div class="pre-main">
-         <div class="post-header">
-            <div>
-               <a href="#" style="margin-left:0px;margin-bottom:4px;"><i class="fa-solid fa-house"></i></a>
-               <a id="about-nav" href="#about">About</a>
-               <a id="pubs-nav" href="#pubs">Publications</a>
-               <a id="edu-nav" href="#edu">Education</a>
-               <a id="code-nav" href="#code" style="margin-right:0px;">Codes</a>
-            </div>
-            <button onclick="toggleNight()" class="light-dark-toggle" id="light-dark-toggle-bar" aria-label="Toggle dark mode">
-               <span class="toggle-thumb">
-                  <i class="fas fa-moon" id="moon"></i>
-                  <i class="fas fa-sun" id="sun"></i>
-               </span>
+   <header class="top">
+      <div class="wrap head">
+         <a class="brand" href="#" aria-label="Timothy A. Sipkens, back to top">
+            <img class="logo logo-light" src="img/logo-mark.svg" alt="">
+            <img class="logo logo-dark" src="img/logo-mark-dark.svg" alt="" aria-hidden="true">
+            <span class="brand-name">Timothy A. <b>Sipkens</b></span>
+         </a>
+         <nav class="nav" aria-label="Sections">
+            <a data-nav="about" href="#about">About</a>
+            <a data-nav="pubs" href="#pubs">Publications</a>
+            <a data-nav="edu" href="#edu">Education</a>
+            <a data-nav="code" href="#code">Codes</a>
+         </nav>
+         <div class="tools">
+            <button class="dn" id="theme" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle theme" onclick="toggleNight()">
+               <span class="dn-track"><span class="dn-stars"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="dn-cloud"></span></span>
+               <span class="dn-knob"><i></i><i></i><i></i></span>
+            </button>
+            <button class="btn icon menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
          </div>
       </div>
-   </div>
+   </header>
 
-   <div class="pre-main">
-      <div class="main" id="main">
-         <div style="margin-bottom:20px;" id="light-dark-toggle-inpage">
-            <button onclick="toggleNight()" class="light-dark-toggle" id="light-dark-toggle-inpage-btn" aria-label="Toggle dark mode">
-               <span class="toggle-thumb">
-                  <i class="fas fa-moon" id="moon"></i>
-                  <i class="fas fa-sun" id="sun"></i>
-               </span>
-            </button>
-         </div>
+   <div class="scrim" id="scrim"></div>
+   <aside class="drawer" id="drawer" aria-label="Menu" inert>
+      <div class="drawer-head">
+         <span class="drawer-title">Menu</span>
+         <button class="btn icon" id="menuClose" aria-label="Close menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+         </button>
+      </div>
+      <nav aria-label="Sections">
+         <a data-nav="about" href="#about">About</a>
+         <a data-nav="pubs" href="#pubs">Publications</a>
+         <a data-nav="edu" href="#edu">Education</a>
+         <a data-nav="code" href="#code">Codes</a>
+      </nav>
+   </aside>
 
+   <main class="wrap" id="main">
+
+      <section class="hero">
          <img class="profile" src="img/profile.jpg" alt="Timothy A. Sipkens Profile Picture">
-         <h1>Timothy A. <b>Sipkens</b></h1>
-         
-         <div class="div-icon" style="margin-top:20px;margin-bottom:25px;">
-            <!-- Google Scholar (Academicons) -->
-            <a class="a-icon" href="https://scholar.google.ca/citations?user=_ajcbxwAAAAJ&hl=en" aria-label="Google Scholar">
-               <i class="ai ai-google-scholar"></i>
-            </a>
+         <div>
+            <h1>Timothy A. <b>Sipkens</b></h1>
 
-            <!-- ResearchGate (Academicons / Font Awesome) -->
-            <a class="a-icon" href="https://www.researchgate.net/profile/Timothy-Sipkens" aria-label="ResearchGate">
-               <i class="ai ai-researchgate"></i>
-            </a>
+            <div class="div-icon">
+               <a class="a-icon" href="https://scholar.google.ca/citations?user=_ajcbxwAAAAJ&hl=en" aria-label="Google Scholar" title="Google Scholar"><i class="ai ai-google-scholar"></i></a>
+               <a class="a-icon" href="https://www.researchgate.net/profile/Timothy-Sipkens" aria-label="ResearchGate" title="ResearchGate"><i class="ai ai-researchgate"></i></a>
+               <a class="a-icon" href="https://github.com/tsipkens" aria-label="GitHub" title="GitHub"><i class="fa-brands fa-github"></i></a>
+               <a class="a-icon" href="https://www.linkedin.com/in/tsipkens/" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+               <a class="a-icon" href="https://orcid.org/0000-0003-1719-7105" aria-label="ORCID" title="ORCID"><i class="ai ai-orcid"></i></a>
+               <a class="a-icon" href="https://publons.com/researcher/2129579/timothy-a-sipkens/" aria-label="Publons" title="Publons"><i class="ai ai-publons"></i></a>
+               <a class="a-icon" href="https://www.scopus.com/authid/detail.uri?authorId=55652400700" aria-label="Scopus" title="Scopus"><i class="ai ai-scopus"></i></a>
+               <a class="a-icon" href="https://www.webofscience.com/wos/author/record/F-3640-2017" aria-label="ResearcherID" title="ResearcherID"><i class="ai ai-researcherid"></i></a>
+            </div>
 
-            <!-- GitHub (Font Awesome Brands) -->
-            <a class="a-icon" href="https://github.com/tsipkens" aria-label="GitHub">
-               <i class="fa-brands fa-github"></i>
-            </a>
-
-            <!-- LinkedIn (Font Awesome Brands) -->
-            <a class="a-icon" href="https://www.linkedin.com/in/tsipkens/" aria-label="LinkedIn">
-               <i class="fa-brands fa-linkedin"></i>
-            </a>
-
-            <!-- ORCID (Academicons) -->
-            <a class="a-icon" href="https://orcid.org/0000-0003-1719-7105" aria-label="ORCID">
-               <i class="ai ai-orcid"></i>
-            </a>
-
-            <!-- Publons (Academicons) -->
-            <a class="a-icon" href="https://publons.com/researcher/2129579/timothy-a-sipkens/" aria-label="Publons">
-               <i class="ai ai-publons"></i>
-            </a>
-
-            <!-- Scopus (Academicons) -->
-            <a class="a-icon" href="https://www.scopus.com/authid/detail.uri?authorId=55652400700" aria-label="Scopus">
-               <i class="ai ai-scopus"></i>
-            </a>
-
-            <!-- ResearcherID / Web of Science (Academicons) -->
-            <a class="a-icon" href="https://www.webofscience.com/wos/author/record/F-3640-2017" aria-label="ResearcherID">
-               <i class="ai ai-researcherid"></i>
-            </a>
+            <div class="addresses">
+               <i class="fa-solid fa-lightbulb"></i>
+               <span>Aerosols, Optical Diagnostics, Inverse Analyses, Uncertainty Quantification</span>
+            </div>
+            <div class="addresses">
+               <i class="fa-solid fa-message" style="font-size:11px;"></i>
+               <span>tsipkens (at) uwaterloo.ca / timothy.sipkens (at) nrc-cnrc.gc.ca</span>
+            </div>
+            <div class="addresses">
+               <i class="fa-solid fa-location-pin"></i>
+               <span>Ontario, Canada</span>
+            </div>
          </div>
+      </section>
 
-         <div class="addresses">
-            <i class="fa-solid fa-lightbulb"></i>
-            <span style="padding-left:3px;">Aerosols, Optical Diagnostics, Inverse Analyses, Uncertainty Quantification</span>
-         </div>
-         <div class="addresses">
-            <i class="fa-solid fa-message" style="font-size:9pt;"></i>
-            <span style="padding-left:3px;display:inline-block">tsipkens (at) uwaterloo.ca</span> /
-            <span style="display:inline-block">timothy.sipkens (at) nrc-cnrc.gc.ca</span>
-         </div>
-         <div class="addresses">
-            <i class="fa-solid fa-location-pin"></i>
-            <span style="padding-left:3px;">Ontario, Canada</span>
-         </div>
+      <div class="head-div">
+         <h2 id="about">About</h2>
+      </div>
 
-         <div class="head-div">
-            <h2 id="about" style="padding-top:90px;">About</h2>
-         </div>
-
-         <div id="about-div">
+      <div id="about-div">
             <p>
                I am an aerosol scientist and researcher interested in optical and physical diagnostics, with a particular focus on data inversion and analysis. My work has included analysis of the products of gas flares, interpreting TEM images with machine learning, modeling of time-resolved laser-induced incandescence (TiRe-LII), particle filtration and respiratory protection, and molecular dynamics simulations of nanoscale heat transfer.
             </p>
@@ -161,14 +160,14 @@
             </p>
          </div>
 
-         <div class="head-div">
-            <h2 id="pubs">Publications & Presentations</h2>
-         </div>
+      <div class="head-div">
+         <h2 id="pubs">Publications & Presentations</h2>
+      </div>
 
-         <div id="pubs-div">
-            <p style="padding:0px;">
-               <input type="text" id="filtBox" name="filtBox" value="" placeholder="author title journal year">
-               <i class="fas fa-search"></i>
+      <div id="pubs-div">
+            <p class="search">
+               <input type="text" id="filtBox" name="filtBox" value="" placeholder="author title journal year" aria-label="Search publications" autocomplete="off">
+               <i class="fas fa-search" aria-hidden="true"></i>
             </p>
 
             <div class="horz-list">
@@ -190,7 +189,7 @@
             </div>
          </div>
 
-         <script>
+      <script>
             const populatePubs = async function (searchTerm = null) {
                try {
                   const articleRes = await fetch("https://raw.githubusercontent.com/tsipkens/tsipkens.github.io/main/js/article.json");
@@ -244,36 +243,36 @@
             }
          </script>
 
-         <div class="head-div">
-            <h2 id="edu">Education</h2>
-         </div>
+      <div class="head-div">
+         <h2 id="edu">Education</h2>
+      </div>
 
-         <div id="edu-div">
+      <div id="edu-div">
             <ul reversed class="list pub-grid">
-               <div data-aos="slide-up" class="aos-init aos-animate">
+               <div>
                   <li class="list-entry">
                      <p>2019</p>
-                     <p class="pub-title" style="padding-bottom:0px;">
+                     <p class="pub-title">
                         <b>Doctor of Philosophy</b>
                      </p>
                      <p>Mechanical and Mechatronics Engineering<br>
                         University of Waterloo, Waterloo, Canada</p>
                   </li>
                </div>
-               <div data-aos="slide-up" class="aos-init aos-animate">
+               <div>
                   <li class="list-entry">
                      <p>2015</p>
-                     <p class="pub-title" style="padding-bottom:0px;">
+                     <p class="pub-title">
                         <b>Masters of Applied Science</b>
                      </p>
                      <p>Mechanical Engineering<br>
                         University of Waterloo, Waterloo, Canada</p>
                   </li>
                </div>
-               <div data-aos="slide-up" class="aos-init aos-animate">
+               <div>
                   <li class="list-entry">
                      <p>2012</p>
-                     <p class="pub-title" style="padding-bottom:0px;">
+                     <p class="pub-title">
                         <b>Bachelor of Applied Science</b>
                      </p>
                      <p>Mechanical Engineering<br>
@@ -283,78 +282,68 @@
             </ul>
          </div>
 
-         <div class="head-div">
-            <h2 id="code">Codes</h2>
-         </div>
+      <div class="head-div">
+         <h2 id="code">Codes</h2>
+      </div>
 
-         <div id="code-div">
+      <div id="code-div">
             <p>
                As part of many of my projects, I have code available for use by researchers. Please refer to my <a href="https://github.com/tsipkens">GitHub page</a> for more details. Some sample projects are listed below.
             </p>
             <ul id="userRepos" class="pub-grid"></ul>
-            <p class="post-pub" data-aos="slide-up">
+            <p class="post-pub">
                <a href="https://github.com/tsipkens"><i class="fa-solid fa-up-right-from-square" style="font-size:11pt;"></i> More repositories</a>
             </p>
          </div>
 
+   </main>
+
+   <footer class="foot">
+      <div class="wrap foot-in">
+         <span>© Timothy Sipkens 2026</span>
+         <a href="#">Back to top</a>
       </div>
-   </div>
+   </footer>
 
-   <div class="footer">
-      © Timothy Sipkens 2026
-   </div>
-
-   <script src="https://unpkg.com/aos@next/dist/aos.js" defer></script>
    <script>
-      window.addEventListener('load', () => {
-         if (typeof AOS !== 'undefined') {
-            AOS.init({ once: true });
-         }
-      });
-
-      window.onscroll = function () {
-         scrollFunction();
-      };
-
+      /* highlight the section being read in the top bar and the sidebar */
       function scrollFunction() {
-         if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 60) {
-            if (dark) {
-               document.getElementById("header").style.borderBottom = "1px #242526 solid";
-               document.getElementById("header").style.boxShadow = "0px 0px 10px #111";
-            } else {
-               document.getElementById("header").style.borderBottom = "1px #DDD solid";
-               document.getElementById("header").style.boxShadow = "0px 0px 10px #F0F0F0";
-            }
-         } else {
-            document.getElementById("header").style.borderBottom = "1px var(--background-color) solid";
-            document.getElementById("header").style.boxShadow = "none";
-         }
-
-         let col = dark ? "var(--c2)" : "var(--c1)";
-         if (document.querySelector('#pubs-div')) {
-            document.getElementById("pubs-nav").style.borderBottom = isInViewport(document.querySelector('#pubs-div')) ? "3px solid " + col : "3px solid rgba(125, 125, 125, 0)";
-         }
-         if (document.querySelector('#about-div')) {
-            document.getElementById("about-nav").style.borderBottom = isInViewport(document.querySelector('#about-div')) ? "3px solid " + col : "3px solid rgba(125, 125, 125, 0)";
-         }
-         if (document.querySelector('#edu-div')) {
-            document.getElementById("edu-nav").style.borderBottom = isInViewport(document.querySelector('#edu-div')) ? "3px solid " + col : "3px solid rgba(125, 125, 125, 0)";
-         }
-         if (document.querySelector('#code-div')) {
-            document.getElementById("code-nav").style.borderBottom = isInViewport(document.querySelector('#code-div')) ? "3px solid " + col : "3px solid rgba(125, 125, 125, 0)";
-         }
+         let current = null;
+         const line = window.innerHeight * 0.4;
+         ['about', 'pubs', 'edu', 'code'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el && el.getBoundingClientRect().top < line) current = id;
+         });
+         document.querySelectorAll('[data-nav]').forEach(function (a) {
+            a.classList.toggle('current', a.dataset.nav === current);
+         });
       }
+      window.addEventListener('scroll', scrollFunction, { passive: true });
 
-      function isInViewport(el) {
-         if (!el) return false;
-         var rect = el.getBoundingClientRect();
-         return (
-            rect.top < (window.innerHeight / 2) &&
-            rect.bottom >= 0
-         );
+      /* sidebar menu (small screens) */
+      const drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim');
+      const menuBtn = document.getElementById('menuBtn'), menuClose = document.getElementById('menuClose');
+      function setMenu(open) {
+         drawer.classList.toggle('open', open);
+         scrim.classList.toggle('show', open);
+         drawer.toggleAttribute('inert', !open);
+         menuBtn.setAttribute('aria-expanded', String(open));
+         document.body.classList.toggle('no-scroll', open);
+         (open ? menuClose : menuBtn).focus({ preventScroll: true });
       }
+      menuBtn.addEventListener('click', () => setMenu(true));
+      menuClose.addEventListener('click', () => setMenu(false));
+      scrim.addEventListener('click', () => setMenu(false));
+      drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) setMenu(false); });
+      window.matchMedia('(min-width: 761px)').addEventListener('change', e => { if (e.matches && drawer.classList.contains('open')) setMenu(false); });
 
-      scrollFunction();
+      /* initial state; the toggle only animates after this first paint */
+      document.addEventListener('DOMContentLoaded', () => {
+         applyTheme();
+         scrollFunction();
+         requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('theme').classList.add('ready')));
+      });
    </script>
 </body>
 </html>

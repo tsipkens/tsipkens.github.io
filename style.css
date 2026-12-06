@@ -469,7 +469,7 @@ body.dark-theme a.a-icon:hover svg {
   background-color: #EFF6EF;
   font-size: 12pt;
   border: 2px #EFF6EF solid;
-  border-radius: 18px;
+  border-radius: 12px;
   corner-shape: superellipse;
 }
 

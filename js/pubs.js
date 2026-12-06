@@ -109,8 +109,8 @@
   const joined = (parts, sep = '. ') => parts.filter(Boolean).join(sep);
 
   const TEMPLATES = {
-    journal: (e, n) => `
-      <p class="list-title"><span class="idx num">${n}.</span> <b>${esc(sentenceCase(e.title))}</b></p>
+    journal: (e, n, d) => `
+      <p class="list-title"><span class="idx num">${d}.</span> <b>${esc(sentenceCase(e.title))}</b></p>
       <p class="meta">${authorsHTML(e.author)}, <i>${esc(e.journal)}</i> ${esc(joined([e.volume, e.pages], ', '))} (${esc(e.year)}).</p>
       <div class="entry-foot">${doiLink(e.doi)}${honours(e.honours)}<div class="card-actions">${badge(e.tags)}${copyButtons(n)}</div></div>`,
 
@@ -142,7 +142,7 @@
   /* items: [{ e, n }]; groups by year (newest first) when `grouped` */
   function listHTML(items, template, { grouped = false, expandAll = false } = {}) {
     if (!items.length) return EMPTY;
-    const cards = ({ e, n }) => card(template(e, n));
+    const cards = ({ e, n, d }) => card(template(e, n, d));
     if (!grouped) return grid(items.map(cards));
 
     const years = new Map();
@@ -181,7 +181,8 @@
     const terms = parseQuery(query);
     for (const [kind, { target, grouped }] of Object.entries(SOURCES)) {
       if (!loaded[kind]) continue;
-      const items = terms.length ? loaded[kind].filter(({ e }) => matches(e, terms)) : loaded[kind];
+      const items = (terms.length ? loaded[kind].filter(({ e }) => matches(e, terms)) : loaded[kind])
+        .map((it, i, all) => ({ ...it, d: all.length - i }));   // d = number shown, counted from the current results
       $(target).innerHTML = listHTML(items, TEMPLATES[kind], { grouped, expandAll: terms.length > 0 });
     }
   }
@@ -281,8 +282,11 @@
     const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100`);
     if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
     const repos = (await res.json()).filter(r => REPOS.has(r.name))
-      .map(({ name, html_url, description, language, stargazers_count, forks_count, license }) =>
-        ({ name, html_url, description, language, stargazers_count, forks_count, license: license?.spdx_id }));
+      .map(({ name, html_url, description, language, stargazers_count, forks_count, license, homepage, has_pages }) => {
+        let site = homepage || (has_pages ? `https://${USER}.github.io/${name}/` : '');
+        if (site && !/^https?:\/\//i.test(site)) site = `https://${site}`;   // homepage is sometimes typed without a scheme
+        return { name, html_url, description, language, stargazers_count, forks_count, license: license?.spdx_id, site };
+      });
     try { sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), repos })); } catch { /* storage blocked */ }
     return repos;
   }
@@ -293,11 +297,13 @@
   const repoCard = r => card(`
     <p class="list-title"><b><a href="${url(r.html_url)}">${esc(r.name)}</a></b></p>
     <p class="repo-desc">${esc(r.description)}<br><a href="${url(r.html_url)}">${esc(r.html_url)}</a></p>
+    
     <div class="entry-foot">
       ${r.language ? `<span class="list-after">${esc(r.language)}</span>` : ''}
       ${r.stargazers_count ? repoStat(`${r.html_url}/stargazers`, 'star', r.stargazers_count, 'far') : ''}
       ${r.forks_count ? repoStat(`${r.html_url}/network/members`, 'code-branch', r.forks_count, 'fas') : ''}
       ${r.license ? repoStat(r.html_url, 'scale-balanced', r.license, 'fa-solid') : ''}
+      ${r.site ? repoStat(r.site, 'globe', 'Site', 'fa-solid') : ''}
     </div>`);
 
   async function initRepos() {

@@ -1,464 +1,312 @@
-// PUBS.JS (Combined Publications & GitHub Repositories Manager)
-// Created by T. A. Sipkens
+/* PUBS.JS: publications (search, year groups, citations) and GitHub repositories.
+   Created by T. A. Sipkens */
+(() => {
+  'use strict';
 
-//--------------------------------------------------------------------//
-// 1. PUBLICATIONS & CITATIONS FORMATTING & FETCHING
-//--------------------------------------------------------------------//
+  const $ = id => document.getElementById(id);
 
-formatAuthor = function (author, bolder = true) {
-  author = author.replace(" and", "")
-  authorList = author.split(", ")
+  /* ======================================================================
+     1. Helpers
+     ====================================================================== */
 
-  /* If long author list, only show some */
-  if (authorList.length > 7) {
-    authorList = authorList.slice(0,6)
-    author = authorList.join(", ")
-    author = author + ", et al."
-  }
+  /* Escape everything that comes from data before it goes into innerHTML. */
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
 
-  if (bolder && author) {
-    author = author.replace("T. Sipkens", "<b>T. Sipkens</b>")
-      .replace("T. A. Sipkens", "<b>T. A. Sipkens</b>")
-      .replace("Timothy A. Sipkens", "<b>Timothy A. Sipkens</b>");
-    author = author.replace("*", "<b>*</b>");
-  }
-  return author || "";
-}
+  /* Only plain web or relative links are allowed in href attributes (no javascript: etc.). */
+  const url = u => (/^\s*(javascript|data|vbscript):/i.test(u) ? '#' : esc(u));
 
-function toSentenceCase(title) {
+  const icon = (name, style = 'fa-solid') => `<i class="${style} fa-${name}"></i>`;
+
+  /* ---------- authors ---------- */
+  const OWN_NAME = /(Timothy A\. Sipkens|T\. A\. Sipkens|T\. Sipkens)/g;
+  const authorList = (s = '') => s.replace(/,?\s+and\s+/g, ', ').split(', ').filter(Boolean);
+
+  /* Display form: long lists are shortened, and the site owner's name is bold. */
+  const authorsHTML = (s, max = 7) => {
+    let list = authorList(s);
+    if (list.length > max) list = [...list.slice(0, 6), 'et al.'];
+    return esc(list.join(', ')).replace(OWN_NAME, '<b>$1</b>').replace(/\*/g, '<b>*</b>');
+  };
+
+  /* ---------- titles ---------- */
+  /* Converts Title Case / ALL CAPS titles to sentence case; leaves sentence-case titles and acronyms alone. */
+  const sentenceCase = (title = '') => {
     const words = title.split(' ');
-    if (words.length === 0) return title;
+    const caps = words.filter(w => /^[A-Z]/.test(w) && w.length > 1).length;
+    if (caps <= words.length / 2) return title;
 
-    // Count words starting with an uppercase letter that are more than 1 character long
-    const capitalizedWordsCount = words.filter(word => /^[A-Z]/.test(word) && word.length > 1).length;
+    return words.map((word, i) => word.split('-').map((part, j) => {
+      if (j > 0) return part.toLowerCase();
+      if (/[A-Z]/.test(part.slice(1))) return part;                 // acronyms such as NASA
+      return i === 0 ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : part.toLowerCase();
+    }).join('-')).join(' ');
+  };
 
-    // Check if *most* of the qualifying words are capitalized (Title Case or ALL CAPS)
-    const isMostlyCapitalized = capitalizedWordsCount > words.length / 2;
+  const doiText = d => (d || '').replace('https://doi.org/', '');
+  const doiLink = d => (d ? `<a class="doi" href="${url(d)}">${esc(doiText(d).toLowerCase())}</a>` : '');
 
-    // If it's already in sentence case, return it as-is to avoid altering names
-    if (!isMostlyCapitalized) {
-        return title;
-    }
+  /* ---------- search ---------- */
+  /* Words are AND-ed; "quoted phrases" stay together; a leading "-" excludes. */
+  const parseQuery = q => (q.toUpperCase().match(/-?"[^"]*"|\S+/g) || [])
+    .map(t => t.replace(/"/g, '')).filter(t => t && t !== '-');
 
-    return words.map((word, index) => {
-        // Split hyphenated words into individual parts
-        const parts = word.split('-');
-        
-        const processedParts = parts.map((part, partIndex) => {
-            if (partIndex === 0) {
-                // First part of the word (or standalone word)
-                const hasLaterCaps = /[A-Z]/.test(part.slice(1));
-                if (hasLaterCaps) {
-                    return part; // Preserve acronyms / protected terms (e.g., NASA)
-                }
-                if (index === 0) {
-                    return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
-                } else {
-                    return part.toLowerCase();
-                }
-            } else {
-                // Parts after a hyphen: uncapitalize them
-                return part.toLowerCase();
-            }
-        });
-        
-        return processedParts.join('-');
-    }).join(' ');
-}
+  const haystack = e => [e.author, e.title, `(${e.year})`, e.journal, e.booktitle, e.type, e.tags].join(' ').toUpperCase();
 
-writeDOI = function (doi) {
-  if (!doi) return '';
-  const cleanDoi = doi.replace('https://doi.org/', '').toLowerCase();
-  return ` <br><a style="display:inline-block;padding-top:5px;" href="${doi}">${cleanDoi}</a><br>`;
-}
+  const matches = (e, terms) => {
+    const h = haystack(e);
+    return terms.every(t => (t[0] === '-' ? !h.includes(t.slice(1)) : h.includes(t)));
+  };
 
-checkNoItems = function (di2) {
-  if (di2.innerHTML.trim() === "") {
-    let li = document.createElement('li');
-    li.className = 'list-entry';
-    li.style.cssText = 'list-style:none;color:#888;';
-    let iTag = document.createElement('i');
-    iTag.textContent = 'No matching items.';
-    li.appendChild(iTag);
-    di2.appendChild(li);
-  }
-}
+  /* ======================================================================
+     2. Citations (copy buttons)
+     ====================================================================== */
 
-filterPubs = function (data, st) {
-  if (st) {
-    st = st.toUpperCase();
-    let stq = st.split('"');
-    st = [];
-    for (let i in stq) {
-      if ((i % 2) === 0) {
-        st = st.concat(stq[i].split(" "));
-      } else {
-        st.push(stq[i]);
-      }
-    }
-    st = st.filter(element => element !== "");
+  const BIB_SKIP = new Set(['honours', 'tags', 'badge']);
 
-    data = data.filter(function (entry) {
-      let fl = true;
-      for (let i in st) {
-        let sti = st[i];
-        let se = (entry.author || "") + " " + (entry.title || "") + " (" + (entry.year || "") + ") ";
-        if (entry.hasOwnProperty('journal')) se += entry.journal + " ";
-        if (entry.hasOwnProperty('booktitle')) se += entry.booktitle + " ";
-        if (entry.hasOwnProperty('type')) se += entry.type + " ";
-        if (entry.hasOwnProperty('tags')) se += entry.tags + " ";
-        se = se.toUpperCase();
-
-        if (!(sti.substr(0, 1) === "-")) {
-          fl = fl && se.includes(sti);
-        } else {
-          sti = sti.substr(1);
-          fl = fl && !(se.includes(sti));
-        }
-      }
-      return fl;
+  const bibtex = e => {
+    const names = authorList(e.author).map(a => {
+      const p = a.split(' ');
+      return p.length > 1 ? `${p.pop()}, ${p.join(' ')}` : a;
     });
-  }
-  return data;
-}
+    const last = (names[0] || 'unknown').split(',')[0];
+    const key = (last + (e.year || '') + (e.title || 'pub').split(/[\s:-]/)[0]).toLowerCase();
+    const fields = Object.entries({ ...e, author: names.join(' and ') })
+      .filter(([k, v]) => v && !BIB_SKIP.has(k))
+      .map(([k, v]) => `  ${k} = {${v}}`);
+    return `@article{${key},\n${fields.join(',\n')}\n}`;
+  };
 
-var json2bibtex = function (dataIn) {
-  let datai = { ...dataIn };
-  let yr = datai['year'] || '';
-  let author = datai['author'] || '';
-  author = author.replaceAll(', ', ' and ');
-  let authorList = author.split(" and ");
-  for (let a in authorList) {
-    let at = authorList[a].split(" ");
-    let authorn = at[at.length - 1] + ",";
-    for (var ii = 0; ii < (at.length - 1); ii++) {
-      authorn = authorn + " " + at[ii];
-    }
-    author = author.replace(authorList[a], authorn);
-  }
-  datai['author'] = author;
+  const plainCitation = e =>
+    `${authorList(e.author).join(', ')}. ${e.title}. ${e.journal} (${e.year}) ${[e.volume, e.pages].filter(Boolean).join(', ')}. ${doiText(e.doi)}`;
 
-  let author1 = authorList[0] ? authorList[0].split(" ") : ['unknown'];
-  author1 = author1[author1.length - 1];
-  let title1 = datai['title'] ? datai['title'].split(' ')[0].split('-')[0].split(':')[0] : 'pub';
+  const COPY = {
+    bib: { icon: 'quote-right', label: 'Copy BibTeX', text: bibtex },
+    txt: { icon: 'align-left', label: 'Copy citation as text', text: plainCitation },
+  };
 
-  delete datai['honours'];
-  delete datai['tags'];
-  delete datai['badge'];
+  const copyButtons = n => Object.entries(COPY).map(([kind, c]) =>
+    `<button type="button" class="little-icon" data-copy="${kind}" data-n="${n}" aria-label="${c.label}" title="${c.label}">${icon(c.icon)}</button>`
+  ).join('');
 
-  let res = JSON.stringify(datai);
-  res = res.replaceAll('{"', '@article{' + (author1 + yr + title1).toLowerCase() + ', \n ');
-  res = res.replaceAll('"}', '}\n}');
-  res = res.replaceAll('":"', '={');
-  res = res.replaceAll('":', '={');
-  res = res.replaceAll('","', '}, \n ');
-  res = res.replaceAll(',"', '}, \n ');
-  return res;
-}
+  /* ======================================================================
+     3. Card templates: one per publication type
+     ====================================================================== */
 
-var entry2quote = function (obj, datai0) {
-  let datai = json2bibtex(datai0);
-  navigator.clipboard.writeText(datai);
-  obj.innerHTML = "<i class='fa-solid fa-check'></i>";
-  setTimeout(() => { obj.innerHTML = "<i class='fa-solid fa-quote-right'></i>"; }, 1000);
-}
-
-var entry2txt = function (obj, datai0) {
-  let datai1 = [datai0];
-  let datai = writeItem(datai1, ['author', '.', 'title', '.', 'journal', ' ', '(', 'year', ')', ' ', 'volume', ',', 'pages', '.', 'doi_txt'], 0, null, 1);
-  navigator.clipboard.writeText(datai);
-  obj.innerHTML = "<i class='fa-solid fa-check'></i>";
-  setTimeout(() => { obj.innerHTML = "<i class='fa-solid fa-align-left'></i>"; }, 1000);
-}
-
-toggleYearSection = function (headerEl) {
-  let groupEl = headerEl.parentElement;
-  groupEl.classList.toggle('collapsed');
-}
-
-writer = function (data, template, fYear = false, searchTerm = null, isArticles = false) {
-  if (searchTerm !== null) {
-    data = filterPubs(data, searchTerm);
-  }
-  data = data.sort((a, b) => (b.year - a.year));
-
-  let di2 = document.createElement('div');
-  di2.classList.add(fYear ? 'pub-container' : 'pub-grid');
-
-  let totalItems = data.length;
-  let yearGroups = {};
-  let yearOrder = [];
-
-  for (let i = 0; i < data.length; i++) {
-    let year = data[i].year ? data[i].year.toString() : 'Other';
-    if (!yearGroups[year]) {
-      yearGroups[year] = [];
-      yearOrder.push(year);
-    }
-    yearGroups[year].push({ item: data[i], globalIndex: totalItems - i });
-  }
-
-  // If fYear is false, render all items directly into di2 (which has pub-grid class)
-  if (!fYear) {
-    data.forEach((item, i) => {
-      let indexNum = isArticles ? (totalItems - parseInt(i)) : null;
-      let content = writeItem([item], template, 0, indexNum);
-      let di = document.createElement('div');
-      di.setAttribute('data-aos', 'slide-up');
-
-      let li = document.createElement('li');
-      li.classList.add('list-entry');
-      li.innerHTML = content;
-
-      di.appendChild(li);
-      di2.appendChild(di);
-    });
-  } else {
-    // If fYear is true, group by year with accordion headings
-    yearOrder.forEach((year, yearIdx) => {
-      let groupDiv = document.createElement('div');
-      groupDiv.classList.add('pub-year-group');
-      
-      // Collapse sections beyond the first 5 most recent years
-      if (yearIdx >= 5) {
-        groupDiv.classList.add('collapsed');
-      }
-
-      let h3 = document.createElement('h3');
-      h3.classList.add('h-year', 'full-width-heading', 'clickable-year');
-      h3.innerHTML = `<span style="margin-left:15px;">${year} <i class="fas fa-chevron-down year-toggle-icon"></i></span>`;
-      h3.onclick = function () { toggleYearSection(this); };
-      
-      groupDiv.appendChild(h3);
-
-      let gridDiv = document.createElement('div');
-      gridDiv.classList.add('pub-grid');
-
-      yearGroups[year].forEach(entryObj => {
-        let content = writeItem([entryObj.item], template, 0, entryObj.globalIndex);
-        let di = document.createElement('div');
-        di.setAttribute('data-aos', 'slide-up');
-
-        let li = document.createElement('li');
-        li.classList.add('list-entry');
-        li.innerHTML = content;
-        di.appendChild(li);
-        gridDiv.appendChild(di);
-      });
-
-      groupDiv.appendChild(gridDiv);
-      di2.appendChild(groupDiv);
-    });
-  }
-
-  checkNoItems(di2);
-  return di2;
-}
-
-var writeItem = function (data, template, i, indexNum = null) {
-  let content = '';
-  for (let j in template) {
-    let templJ = template[j];
-    if (data[i][templJ] === null) {
-      continue;
-    }
-    
-    if ((templJ === '.') || (templJ === ',')) {
-      content += templJ + ' ';
-    } else if (templJ.includes('<p class="list-title')) {
-      if (data[i].tags.includes("#tem")) {
-        tag_badge = '<i class="fa-solid fa-microscope"></i>'
-      } else if (data[i].tags.includes("#bidim")||data[i].tags.includes("#tandem")) {
-        tag_badge = '<i class="fa-solid fa-ruler-combined"></i>'
-      } else if (data[i].tags.includes("#md")) {
-        tag_badge = '<i class="fa-solid fa-atom"></i>'
-      } else if (data[i].tags.includes("#ppe")) {
-        tag_badge = '<i class="fa-solid fa-mask-face"></i>'
-      } else {
-        tag_badge = ""
-      }
-      console.log(tag_badge)
-      if (indexNum !== null) {
-        content += '<span style="font-size:11pt;">' + indexNum + '. <span style="font-size:10pt;">' + tag_badge + '</span></span>';
-      }
-      content += '<p class="list-title">';
-    } else if ((templJ === '(') || (templJ === ')') || (templJ === ' ') || (templJ === '<br>') || (templJ.includes('i>')) || (templJ.includes('<b')) || (templJ.includes('</b')) || (templJ.includes('p>'))) {
-      content += templJ;
-    } else if (templJ === 'author') {
-      content += formatAuthor(data[i][templJ]);
-    } else if (templJ === 'doi') {
-      content += writeDOI(data[i].doi);
-    } else if (templJ === 'doi_txt') {
-      content += data[i].doi ? data[i].doi.substr(16) : '';
-    } else if (templJ == 'quote') {
-      content += " <div><a style='margin-left:4px;font-size:9pt;' onclick='entry2quote(this, " + JSON.stringify(data[i]) + ")'><i class='fa-solid fa-quote-right'></i></a>";
-      content += " <a style='margin-left:4px;font-size:9pt;' onclick='entry2txt(this, " + JSON.stringify(data[i]) + ")'><i class='fa-solid fa-align-left'></i></a></div>";
-    } else if (templJ == 'pdf') {
-      if (data[i].hasOwnProperty('pdf') && data[i].pdf) {
-        content += '<span class="list-after" style="padding-left:10px;"><a class="little-icon" href="' + data[i].pdf + '"><i class="fas fa-file-pdf"></i></a></span>';
-      }
-    } else if (templJ === 'honours') {
-      if (data[i].hasOwnProperty('honours') && data[i].honours) {
-        content += '<p class="list-title"><span class="list-after"><i class="fas fa-award"></i> ' + data[i].honours + '</span></p> ';
-      }
-    } else if (templJ === 'title') {
-      content += toSentenceCase(data[i][templJ]);
-    } else {
-      content += data[i][templJ];
-    }
-  }
-  return content;
-}
-
-writeArticles = function (data, fYear = false, searchTerm = null) {
-  let template = [
-    '<p class="list-title">', '<b style="font-weight:600;">', 'title', '</b>', '</p>', 
-    '<p>', 'author', ',',
-    '<i>', 'journal', '</i> ', 'volume', ',', 'pages', ' ', '(', 'year', ')', '.', 
-    'doi', '</p>', ' ', 'quote', ' ', 'honours'
+  const BADGES = [
+    ['#tem', 'microscope', 'Electron microscopy'],
+    ['#bidim', 'ruler-combined', 'Bivariate and tandem measurements'],
+    ['#tandem', 'ruler-combined', 'Bivariate and tandem measurements'],
+    ['#md', 'atom', 'Molecular dynamics'],
+    ['#ppe', 'mask-face', 'Respiratory protection'],
   ];
-  return writer(data, template, fYear, searchTerm, true);
-}
+  const badge = (tags = '') => {
+    const b = BADGES.find(([t]) => tags.includes(t));
+    return b ? `<span class="little-icon tag" title="${b[2]}" aria-label="${b[2]}" role="img">${icon(b[1])}</span>` : '';
+  };
 
-writeConf = function (data, fYear = false, searchTerm = null) {
-  let template = [
-    'author', '.', 'title', '.', '<i>', 'booktitle', '</i>', '.',
-    'address', '.', 'date', ',', 'year', '.', 'pdf', 'honours'
-  ];
-  return writer(data, template, fYear, searchTerm, false);
-}
+  const honours = h => (h ? `<span class="honours">${icon('award', 'fas')} ${esc(h)}</span>` : '');
+  const joined = (parts, sep = '. ') => parts.filter(Boolean).join(sep);
 
-filterConf = function (data, type) {
-  if (type) {
-    data = data.filter(entry => entry.type && entry.type.includes(type));
+  const TEMPLATES = {
+    journal: (e, n) => `
+      <p class="list-title"><span class="idx num">${n}.</span> <b>${esc(sentenceCase(e.title))}</b></p>
+      <p class="meta">${authorsHTML(e.author)}, <i>${esc(e.journal)}</i> ${esc(joined([e.volume, e.pages], ', '))} (${esc(e.year)}).</p>
+      <div class="entry-foot">${doiLink(e.doi)}${honours(e.honours)}<div class="card-actions">${badge(e.tags)}${copyButtons(n)}</div></div>`,
+
+    chapter: e => `<p>${joined([
+      authorsHTML(e.author),
+      esc(sentenceCase(e.title)),
+      e.booktitle && `<i>${esc(e.booktitle)}</i>`,
+      esc(e.publisher),
+    ])} (${esc(e.year)}). ${doiLink(e.doi)}</p>`,
+
+    thesis: e => `<p>${joined([
+      authorsHTML(e.author),
+      esc(sentenceCase(e.title)),
+      esc(e.type),
+      esc(e.school),
+    ])} (${esc(e.year)}). ${doiLink(e.doi)}</p>`,
+  };
+
+  /* ======================================================================
+     4. Rendering
+     ====================================================================== */
+
+  const EMPTY = '<p class="empty">No matching items.</p>';
+  const OPEN_YEARS = 5;   // most recent years shown expanded; older years start collapsed
+
+  const card = (inner, cls = '') => `<li class="list-entry${cls}">${inner}</li>`;
+  const grid = cards => `<ul class="pub-grid">${cards.join('')}</ul>`;
+
+  /* items: [{ e, n }]; groups by year (newest first) when `grouped` */
+  function listHTML(items, template, { grouped = false, expandAll = false } = {}) {
+    if (!items.length) return EMPTY;
+    const cards = ({ e, n }) => card(template(e, n));
+    if (!grouped) return grid(items.map(cards));
+
+    const years = new Map();
+    items.forEach(it => { const y = it.e.year || 'Other'; years.set(y, [...(years.get(y) || []), it]); });
+
+    return [...years].map(([year, group], i) => {
+      const open = expandAll || i < OPEN_YEARS;
+      return `<section class="pub-year-group${open ? '' : ' collapsed'}">
+        <h3 class="year-head"><button type="button" aria-expanded="${open}" aria-controls="yr-${esc(year)}">
+          <span>${esc(year)}<span class="num">${group.length}</span></span><i class="fas fa-chevron-down year-toggle-icon" aria-hidden="true"></i>
+        </button></h3>
+        <div class="pub-body" id="yr-${esc(year)}"><div class="pub-clip">${grid(group.map(cards))}</div></div>
+      </section>`;
+    }).join('');
   }
-  return data;
-}
 
-addItems = function (id, di) {
-  let di2 = document.getElementById(id);
-  if (di2) {
-    di2.innerHTML = " ";
-    di2.append(di);
-  }
-}
+  const SOURCES = {
+    journal: { url: 'js/article.json', target: 'pubs-j', grouped: true },
+    chapter: { url: 'js/chapter.json', target: 'pubs-chapter' },
+    thesis: { url: 'js/thesis.json', target: 'pubs-theses' },
+  };
 
-//--------------------------------------------------------------------//
-// 2. GITHUB REPOSITORIES FETCHING & RENDERING
-//--------------------------------------------------------------------//
+  const loaded = {};   // kind -> [{ e, n }], newest first, numbered from the full list
 
-const validRepos = ['atems', 'py-atems', 'aerosol-icon-project', 'cmap', 'bidias', 'tfer-pma', 'pydias', 'autils', 'aubos'];
-
-async function requestUserRepos(username) {
-    const url = `https://api.github.com/users/${username}/repos`;
-
+  async function load(kind) {
     try {
-        const response = await fetch(url);
-        if (!response.ok) return;
-        const data = await response.json();
+      const res = await fetch(SOURCES[kind].url);
+      if (!res.ok) return;
+      const data = (await res.json()).sort((a, b) => b.year - a.year);
+      loaded[kind] = data.map((e, i) => ({ e, n: data.length - i }));
+      if (kind === 'journal') addSchema(data);
+    } catch (err) { console.error(`Failed to load ${kind} list`, err); }
+  }
 
-        let root = document.getElementById('userRepos');
-        if (!root) return;
-        while (root.firstChild) {
-            root.removeChild(root.firstChild);
-        }
-
-        for (let i in data) {
-            let repo = data[i];
-            if (!validRepos.includes(repo.name)) {
-                continue;
-            }
-
-            let di = document.createElement('div');
-            di.setAttribute('data-aos', 'slide-up');
-
-            let li = document.createElement('li');
-            li.classList.add('list-entry');
-
-            // 1. Title Section
-            let pTitle = document.createElement('p');
-            pTitle.className = 'list-title';
-            let bTag = document.createElement('b');
-            let aTitle = document.createElement('a');
-            aTitle.href = repo.html_url;
-            aTitle.textContent = repo.name;
-            bTag.appendChild(aTitle);
-            pTitle.appendChild(bTag);
-
-            // 2. Description & Repository URL Section
-            let pDesc = document.createElement('p');
-            pDesc.style.paddingTop = '0px';
-            pDesc.textContent = repo.description || '';
-            pDesc.appendChild(document.createElement('br'));
-            let aUrl = document.createElement('a');
-            aUrl.href = repo.html_url;
-            aUrl.textContent = repo.html_url;
-            pDesc.appendChild(aUrl);
-
-            // 3. Metadata Div
-            let divMeta = document.createElement('div');
-            divMeta.className = 'repo-meta';
-            divMeta.style.marginTop = 'auto';
-
-            if (repo.language) {
-                let spanLang = document.createElement('span');
-                spanLang.className = 'list-after';
-                spanLang.textContent = repo.language;
-                divMeta.appendChild(spanLang);
-            }
-
-            if (repo.stargazers_count > 0) {
-                let starSpan = document.createElement('span');
-                starSpan.className = 'list-after';
-                let starA = document.createElement('a');
-                starA.className = 'little-icon';
-                starA.href = repo.html_url + '/stargazers';
-                let starIcon = document.createElement('i');
-                starIcon.className = 'far fa-star';
-                starA.appendChild(starIcon);
-                starA.append(' ' + repo.stargazers_count);
-                starSpan.appendChild(starA);
-                divMeta.appendChild(starSpan);
-            }
-
-            if (repo.forks_count > 0) {
-                let forkSpan = document.createElement('span');
-                forkSpan.className = 'list-after';
-                let forkA = document.createElement('a');
-                forkA.className = 'little-icon';
-                forkA.href = repo.html_url + '/network/members';
-                let forkIcon = document.createElement('i');
-                forkIcon.className = 'fas fa-code-branch';
-                forkA.appendChild(forkIcon);
-                forkA.append(' ' + repo.forks_count);
-                forkSpan.appendChild(forkA);
-                divMeta.appendChild(forkSpan);
-            }
-
-            if (repo.license) {
-                let licSpan = document.createElement('span');
-                licSpan.className = 'list-after';
-                let licA = document.createElement('a');
-                licA.className = 'little-icon';
-                licA.href = repo.html_url + '/network/members';
-                let licIcon = document.createElement('i');
-                licIcon.className = 'fa-solid fa-scale-balanced';
-                licIcon.style.paddingRight = '5px';
-                licA.appendChild(licIcon);
-                licA.append(repo.license.spdx_id);
-                licSpan.appendChild(licA);
-                divMeta.appendChild(licSpan);
-            }
-
-            li.appendChild(pTitle);
-            li.appendChild(pDesc);
-            li.appendChild(divMeta);
-            di.appendChild(li);
-            root.appendChild(di);
-        }
-    } catch (error) {
-        console.error("Error fetching GitHub repositories:", error);
+  function render(query = '') {
+    const terms = parseQuery(query);
+    for (const [kind, { target, grouped }] of Object.entries(SOURCES)) {
+      if (!loaded[kind]) continue;
+      const items = terms.length ? loaded[kind].filter(({ e }) => matches(e, terms)) : loaded[kind];
+      $(target).innerHTML = listHTML(items, TEMPLATES[kind], { grouped, expandAll: terms.length > 0 });
     }
-}
+  }
 
-requestUserRepos('tsipkens');
+  /* Structured data so search engines can read the publication list, which is loaded with JavaScript. */
+  function addSchema(articles) {
+    if ($('pubs-schema')) return;
+    const s = document.createElement('script');
+    s.id = 'pubs-schema';
+    s.type = 'application/ld+json';
+    s.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Journal articles by Timothy A. Sipkens',
+      itemListElement: articles.map((e, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'ScholarlyArticle',
+          name: e.title,
+          datePublished: e.year && String(e.year),
+          url: e.doi,
+          author: authorList(e.author).map(name => ({ '@type': 'Person', name })),
+          isPartOf: e.journal && { '@type': 'Periodical', name: e.journal },
+        },
+      })),
+    });
+    document.head.append(s);
+  }
+
+  /* ======================================================================
+     5. Interaction (event delegation, so re-rendering needs no re-wiring)
+     ====================================================================== */
+
+  function initPublications() {
+    const panels = $('pubs-div');
+    if (!panels) return;
+
+    /* expand / collapse a year */
+    panels.addEventListener('click', async ev => {
+      const head = ev.target.closest('.year-head button');
+      if (head) {
+        const group = head.closest('.pub-year-group');
+        head.setAttribute('aria-expanded', group.classList.toggle('collapsed') ? 'false' : 'true');
+        return;
+      }
+
+      /* copy BibTeX / plain-text citation */
+      const btn = ev.target.closest('[data-copy]');
+      if (btn) {
+        const entry = loaded.journal.find(it => it.n === +btn.dataset.n)?.e;
+        if (!entry) return;
+        await navigator.clipboard.writeText(COPY[btn.dataset.copy].text(entry));
+        const original = btn.innerHTML;
+        btn.innerHTML = icon('check');
+        setTimeout(() => { btn.innerHTML = original; }, 1000);
+      }
+    });
+
+    /* publication type switch */
+    const switcher = panels.querySelector('.tabs');
+    switcher.addEventListener('click', ev => {
+      const chosen = ev.target.closest('button');
+      if (!chosen) return;
+      switcher.querySelectorAll('button').forEach(b => {
+        const on = b === chosen;
+        b.setAttribute('aria-pressed', on);
+        $(b.getAttribute('aria-controls')).hidden = !on;
+      });
+    });
+
+    /* search as you type */
+    let timer;
+    $('filtBox').addEventListener('input', ev => {
+      clearTimeout(timer);
+      timer = setTimeout(() => render(ev.target.value), 150);
+    });
+
+    Promise.all(Object.keys(SOURCES).map(load)).then(() => render($('filtBox').value));
+  }
+
+  /* ======================================================================
+     6. GitHub repositories
+     ====================================================================== */
+
+  const USER = 'tsipkens';
+  const REPOS = new Set(['atems', 'py-atems', 'aerosol-icon-project', 'cmap', 'bidias', 'tfer-pma', 'pydias', 'autils', 'aubos']);
+  const CACHE_MS = 60 * 60 * 1000;   // the unauthenticated GitHub API allows only 60 requests/hour per visitor
+
+  async function fetchRepos() {
+    const key = `repos:${USER}`;
+    try {
+      const hit = JSON.parse(sessionStorage.getItem(key));
+      if (hit && Date.now() - hit.time < CACHE_MS) return hit.repos;
+    } catch { /* no cache yet */ }
+
+    const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100`);
+    if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
+    const repos = (await res.json()).filter(r => REPOS.has(r.name))
+      .map(({ name, html_url, description, language, stargazers_count, forks_count, license }) =>
+        ({ name, html_url, description, language, stargazers_count, forks_count, license: license?.spdx_id }));
+    try { sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), repos })); } catch { /* storage blocked */ }
+    return repos;
+  }
+
+  const repoStat = (href, glyph, label, style) =>
+    `<span class="list-after"><a class="little-icon" href="${url(href)}">${icon(glyph, style)} ${esc(label)}</a></span>`;
+
+  const repoCard = r => card(`
+    <p class="list-title"><b><a href="${url(r.html_url)}">${esc(r.name)}</a></b></p>
+    <p class="repo-desc">${esc(r.description)}<br><a href="${url(r.html_url)}">${esc(r.html_url)}</a></p>
+    <div class="entry-foot">
+      ${r.language ? `<span class="list-after">${esc(r.language)}</span>` : ''}
+      ${r.stargazers_count ? repoStat(`${r.html_url}/stargazers`, 'star', r.stargazers_count, 'far') : ''}
+      ${r.forks_count ? repoStat(`${r.html_url}/network/members`, 'code-branch', r.forks_count, 'fas') : ''}
+      ${r.license ? repoStat(r.html_url, 'scale-balanced', r.license, 'fa-solid') : ''}
+    </div>`);
+
+  async function initRepos() {
+    const root = $('userRepos');
+    if (!root) return;
+    try { root.innerHTML = (await fetchRepos()).map(repoCard).join(''); }
+    catch (err) { console.error('Error fetching GitHub repositories:', err); }
+  }
+
+  initPublications();
+  initRepos();
+})();

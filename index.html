@@ -1,23 +1,34 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-CA">
 <head>
    <meta charset="utf-8">
-   <title>Timothy Sipkens | Aerosol scientist and researcher</title>
-   <meta name="author" content="Timothy Sipkens">
-   <meta name="description" content="Timothy A. Sipkens is a Canadian researcher and aerosol scientist with a particular focus on inverse problems and data analysis.">
-   <meta name="keywords" content="sipkens, timothy sipkens, t a sipkens, aerosol scientist, researcher, profile">
-   <meta name="robots" content="index,follow">
-   <meta name="google-site-verification" content="V3Pa3U8C_JbI1IrC9NgYsb-sF2cc4NA5lTznQQqjujk">
-
-   <!-- Open Graph Tags -->
-   <meta property="og:type" content="website">
-   <meta property="og:url" content="https://tsipkens.github.io">
-   <meta property="og:title" content="Timothy Sipkens | Aerosol scientist and researcher">
-   <meta property="og:site_name" content="Timothy Sipkens | Aerosol scientist and researcher">
-   <meta property="og:description" content="Timothy A. Sipkens is a Canadian researcher and aerosol scientist with a particular focus on inverse problems and data analysis.">
    <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>Timothy Sipkens | Aerosol scientist and researcher</title>
+   <meta name="description" content="Timothy A. Sipkens is a Canadian researcher and aerosol scientist with a particular focus on inverse problems and data analysis.">
+   <meta name="author" content="Timothy A. Sipkens">
+   <meta name="robots" content="index,follow,max-image-preview:large">
+   <meta name="google-site-verification" content="V3Pa3U8C_JbI1IrC9NgYsb-sF2cc4NA5lTznQQqjujk">
    <meta name="theme-color" content="#FFFFFF">
-   <link rel="canonical" href="https://tsipkens.github.io">
+   <meta name="color-scheme" content="light dark">
+   <link rel="canonical" href="https://tsipkens.github.io/">
+
+   <!-- Security: limit what the page may load or run (GitHub Pages cannot send these as HTTP headers) -->
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://kit.fontawesome.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://ka-f.fontawesome.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com https://ka-f.fontawesome.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://ka-f.fontawesome.com https://kit.fontawesome.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+
+   <!-- Open Graph / social cards -->
+   <meta property="og:type" content="profile">
+   <meta property="og:url" content="https://tsipkens.github.io/">
+   <meta property="og:title" content="Timothy Sipkens | Aerosol scientist and researcher">
+   <meta property="og:site_name" content="Timothy A. Sipkens">
+   <meta property="og:description" content="Aerosol scientist and researcher focused on optical diagnostics, inverse problems and data analysis.">
+   <meta property="og:locale" content="en_CA">
+   <meta property="og:image" content="https://tsipkens.github.io/img/profile.jpg">
+   <meta property="og:image:alt" content="Portrait of Timothy A. Sipkens">
+   <meta property="profile:first_name" content="Timothy">
+   <meta property="profile:last_name" content="Sipkens">
+   <meta name="twitter:card" content="summary">
+
    <link rel="icon" type="image/svg+xml" href="ico/favicon.svg">
    <link rel="icon" type="image/png" href="ico/favicon.png">
 
@@ -26,60 +37,56 @@
    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-   <!-- jQuery -->
-   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js" defer></script>
-
-   <!-- FontAwesome Icons -->
+   <!-- Icons -->
    <script src="https://kit.fontawesome.com/58cf1bb60d.js" crossorigin="anonymous" defer></script>
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.6/css/academicons.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
-   <!-- Academicons CDN -->
-   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.6/css/academicons.min.css">
+   <link rel="stylesheet" href="style.css">
+   <script src="js/theme.js"></script>
+   <script src="js/site.js" defer></script>
+   <script src="js/pubs.js" defer></script>
 
-   <!-- Publication & GitHub scripts combined -->
-   <script type="text/javascript" src="js/pubs.js" defer></script>
-
-   <link href="style.css" rel="stylesheet">
-   <meta name="color-scheme" content="light dark">
-
-   <script>
-      /* Theme: saved choice first, then the system setting. Runs before first paint so there is no flash. */
-      const prefersDarkScheme = window.matchMedia("(prefers-color-scheme: dark)");
-      var dark = prefersDarkScheme.matches;
-      try { const saved = localStorage.getItem("theme"); if (saved) dark = saved === "dark"; } catch (e) {}
-      document.documentElement.classList.toggle("dark-theme", dark);
-
-      function applyTheme() {
-         document.documentElement.classList.toggle("dark-theme", dark);
-         if (document.body) document.body.classList.toggle("dark-theme", dark);
-         const sw = document.getElementById("theme");
-         if (sw) sw.setAttribute("aria-checked", String(dark));
-         const meta = document.querySelector('meta[name="theme-color"]');
-         if (meta) meta.setAttribute("content", dark ? "#0F1411" : "#FFFFFF");
-      }
-
-      function toggleNight() {
-         dark = !dark;
-         try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
-         applyTheme();
-         scrollFunction();
-      }
-
-      prefersDarkScheme.addEventListener("change", function (e) {
-         let saved = null;
-         try { saved = localStorage.getItem("theme"); } catch (err) {}
-         if (!saved) { dark = e.matches; applyTheme(); }
-      });
+   <!-- Structured data: who this page is about -->
+   <script type="application/ld+json">
+   {
+     "@context": "https://schema.org",
+     "@type": "ProfilePage",
+     "url": "https://tsipkens.github.io/",
+     "name": "Timothy Sipkens | Aerosol scientist and researcher",
+     "mainEntity": {
+       "@type": "Person",
+       "name": "Timothy A. Sipkens",
+       "alternateName": ["Timothy Sipkens", "T. A. Sipkens", "T. Sipkens"],
+       "description": "Canadian researcher and aerosol scientist with a particular focus on inverse problems and data analysis.",
+       "url": "https://tsipkens.github.io/",
+       "image": "https://tsipkens.github.io/img/profile.jpg",
+       "nationality": { "@type": "Country", "name": "Canada" },
+       "address": { "@type": "PostalAddress", "addressRegion": "Ontario", "addressCountry": "CA" },
+       "worksFor": { "@type": "Organization", "name": "National Research Council Canada", "url": "https://nrc.canada.ca/" },
+       "alumniOf": [
+         { "@type": "CollegeOrUniversity", "name": "University of Waterloo" },
+         { "@type": "CollegeOrUniversity", "name": "University of British Columbia" }
+       ],
+       "knowsAbout": ["Aerosol science", "Optical diagnostics", "Inverse problems", "Uncertainty quantification", "Time-resolved laser-induced incandescence", "Soot", "Transmission electron microscopy", "Particle filtration"],
+       "sameAs": [
+         "https://scholar.google.ca/citations?user=_ajcbxwAAAAJ",
+         "https://www.researchgate.net/profile/Timothy-Sipkens",
+         "https://github.com/tsipkens",
+         "https://www.linkedin.com/in/tsipkens/",
+         "https://orcid.org/0000-0003-1719-7105",
+         "https://publons.com/researcher/2129579/timothy-a-sipkens/",
+         "https://www.scopus.com/authid/detail.uri?authorId=55652400700",
+         "https://www.webofscience.com/wos/author/record/F-3640-2017"
+       ]
+     }
+   }
    </script>
 </head>
 <body>
 
    <header class="top">
       <div class="wrap head">
-         <a class="brand" href="#" aria-label="Timothy A. Sipkens, back to top">
-            <img class="logo logo-light" src="img/logo-mark.svg" alt="">
-            <img class="logo logo-dark" src="img/logo-mark-dark.svg" alt="" aria-hidden="true">
-            <span class="brand-name">Timothy A. <b>Sipkens</b></span>
-         </a>
+         <a class="brand" href="#" aria-label="Timothy A. Sipkens, back to top"><span class="brand-name">Timothy A. <b>Sipkens</b></span></a>
          <nav class="nav" aria-label="Sections">
             <a data-nav="about" href="#about">About</a>
             <a data-nav="pubs" href="#pubs">Publications</a>
@@ -87,12 +94,12 @@
             <a data-nav="code" href="#code">Codes</a>
          </nav>
          <div class="tools">
-            <button class="dn" id="theme" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle theme" onclick="toggleNight()">
+            <button class="dn" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle theme">
                <span class="dn-track"><span class="dn-stars"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="dn-cloud"></span></span>
                <span class="dn-knob"><i></i><i></i><i></i></span>
             </button>
-            <button class="btn icon menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
-               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <button class="btn icon menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
          </div>
       </div>
@@ -102,8 +109,8 @@
    <aside class="drawer" id="drawer" aria-label="Menu" inert>
       <div class="drawer-head">
          <span class="drawer-title">Menu</span>
-         <button class="btn icon" id="menuClose" aria-label="Close menu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+         <button class="btn icon" id="menuClose" type="button" aria-label="Close menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
          </button>
       </div>
       <nav aria-label="Sections">
@@ -114,187 +121,95 @@
       </nav>
    </aside>
 
-   <main class="wrap" id="main">
+   <main class="wrap">
 
       <section class="hero">
-         <img class="profile" src="img/profile.jpg" alt="Timothy A. Sipkens Profile Picture">
-         <div>
+         <img class="profile" src="img/profile.jpg" width="168" height="168" fetchpriority="high" alt="Portrait of Timothy A. Sipkens">
+         <div class="hero-info">
             <h1>Timothy A. <b>Sipkens</b></h1>
 
-            <div class="div-icon">
-               <a class="a-icon" href="https://scholar.google.ca/citations?user=_ajcbxwAAAAJ&hl=en" aria-label="Google Scholar" title="Google Scholar"><i class="ai ai-google-scholar"></i></a>
-               <a class="a-icon" href="https://www.researchgate.net/profile/Timothy-Sipkens" aria-label="ResearchGate" title="ResearchGate"><i class="ai ai-researchgate"></i></a>
-               <a class="a-icon" href="https://github.com/tsipkens" aria-label="GitHub" title="GitHub"><i class="fa-brands fa-github"></i></a>
-               <a class="a-icon" href="https://www.linkedin.com/in/tsipkens/" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
-               <a class="a-icon" href="https://orcid.org/0000-0003-1719-7105" aria-label="ORCID" title="ORCID"><i class="ai ai-orcid"></i></a>
-               <a class="a-icon" href="https://publons.com/researcher/2129579/timothy-a-sipkens/" aria-label="Publons" title="Publons"><i class="ai ai-publons"></i></a>
-               <a class="a-icon" href="https://www.scopus.com/authid/detail.uri?authorId=55652400700" aria-label="Scopus" title="Scopus"><i class="ai ai-scopus"></i></a>
-               <a class="a-icon" href="https://www.webofscience.com/wos/author/record/F-3640-2017" aria-label="ResearcherID" title="ResearcherID"><i class="ai ai-researcherid"></i></a>
-            </div>
+            <nav class="socials" aria-label="Research profiles">
+               <a class="a-icon" rel="me" href="https://scholar.google.ca/citations?user=_ajcbxwAAAAJ&hl=en" aria-label="Google Scholar" title="Google Scholar"><i class="ai ai-google-scholar"></i></a>
+               <a class="a-icon" rel="me" href="https://www.researchgate.net/profile/Timothy-Sipkens" aria-label="ResearchGate" title="ResearchGate"><i class="ai ai-researchgate"></i></a>
+               <a class="a-icon" rel="me" href="https://github.com/tsipkens" aria-label="GitHub" title="GitHub"><i class="fa-brands fa-github"></i></a>
+               <a class="a-icon" rel="me" href="https://www.linkedin.com/in/tsipkens/" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+               <a class="a-icon" rel="me" href="https://orcid.org/0000-0003-1719-7105" aria-label="ORCID" title="ORCID"><i class="ai ai-orcid"></i></a>
+               <a class="a-icon" rel="me" href="https://publons.com/researcher/2129579/timothy-a-sipkens/" aria-label="Publons" title="Publons"><i class="ai ai-publons"></i></a>
+               <a class="a-icon" rel="me" href="https://www.scopus.com/authid/detail.uri?authorId=55652400700" aria-label="Scopus" title="Scopus"><i class="ai ai-scopus"></i></a>
+               <a class="a-icon" rel="me" href="https://www.webofscience.com/wos/author/record/F-3640-2017" aria-label="ResearcherID" title="ResearcherID"><i class="ai ai-researcherid"></i></a>
+            </nav>
 
-            <div class="addresses">
-               <i class="fa-solid fa-lightbulb"></i>
-               <span>Aerosols, Optical Diagnostics, Inverse Analyses, Uncertainty Quantification</span>
-            </div>
-            <div class="addresses">
-               <i class="fa-solid fa-message" style="font-size:11px;"></i>
-               <span>tsipkens (at) uwaterloo.ca / timothy.sipkens (at) nrc-cnrc.gc.ca</span>
-            </div>
-            <div class="addresses">
-               <i class="fa-solid fa-location-pin"></i>
-               <span>Ontario, Canada</span>
-            </div>
+            <ul class="facts">
+               <li><i class="fa-solid fa-lightbulb" aria-hidden="true"></i><span>Aerosols, Optical Diagnostics, Inverse Analyses, Uncertainty Quantification</span></li>
+               <li><i class="fa-solid fa-message" aria-hidden="true"></i><span>tsipkens (at) uwaterloo.ca / timothy.sipkens (at) nrc-cnrc.gc.ca</span></li>
+               <li><i class="fa-solid fa-location-pin" aria-hidden="true"></i><span>Ontario, Canada</span></li>
+            </ul>
          </div>
       </section>
 
-      <div class="head-div">
-         <h2 id="about">About</h2>
-      </div>
+      <section id="about">
+         <h2>About</h2>
+         <p>
+            I am an aerosol scientist and researcher interested in optical and physical diagnostics, with a particular focus on data inversion and analysis. My work has included analysis of the products of gas flares, interpreting TEM images with machine learning, modeling of time-resolved laser-induced incandescence (TiRe-LII), particle filtration and respiratory protection, and molecular dynamics simulations of nanoscale heat transfer.
+         </p>
+         <p>
+            I received my PhD from the University of Waterloo in 2019, with a focus on TiRe-LII as a diagnostic for engineered nanoparticles. From 2018 to 2020, I held a Killam postdoctoral fellowship in the Mechanical Engineering Department at the University of British Columbia. There, I refined aerosol diagnostics, including novel approaches to interpret tandem measurements of aerosol characteristics — e.g., following the use of a centrifugal particle mass analyzer (CPMA) and differential mobility analyzer (DMA) in series — and machine learning techniques to interpret transmission electron microscopy (TEM) images of soot. I joined the National Research Council Canada in 2021, where I continue to work on aerosol characterization.
+         </p>
+      </section>
 
-      <div id="about-div">
-            <p>
-               I am an aerosol scientist and researcher interested in optical and physical diagnostics, with a particular focus on data inversion and analysis. My work has included analysis of the products of gas flares, interpreting TEM images with machine learning, modeling of time-resolved laser-induced incandescence (TiRe-LII), particle filtration and respiratory protection, and molecular dynamics simulations of nanoscale heat transfer.
-            </p>
-            <p>
-               I received my PhD from the University of Waterloo in 2019, with a focus on TiRe-LII as a diagnostic for engineered nanoparticles. From 2018 to 2020, I held a Killam postdoctoral fellowship in the Mechanical Engineering Department at the University of British Columbia. There, I refined aerosol diagnostics, including novel approaches to interpret tandem measurements of aerosol characteristics — e.g., following the use of a centrifugal particle mass analyzer (CPMA) and differential mobility analyzer (DMA) in series — and machine learning techniques to interpret transmission electron microscopy (TEM) images of soot. I joined the National Research Council Canada in 2021, where I continue to work on aerosol characterization.
-            </p>
-         </div>
-
-      <div class="head-div">
-         <h2 id="pubs">Publications & Presentations</h2>
-      </div>
-
-      <div id="pubs-div">
-            <p class="search">
-               <input type="text" id="filtBox" name="filtBox" value="" placeholder="author title journal year" aria-label="Search publications" autocomplete="off">
+      <section id="pubs">
+         <h2>Publications &amp; Presentations</h2>
+         <div id="pubs-div">
+            <div class="search">
+               <input type="search" id="filtBox" placeholder="author title journal year" aria-label="Search publications" autocomplete="off">
                <i class="fas fa-search" aria-hidden="true"></i>
-            </p>
-
-            <div class="horz-list">
-               <a id="journal-selector" class="active" onclick="switchPubs('journal')">Journal Articles</a>
-               <a id="chapter-selector" onclick="switchPubs('chapter')">Book Chapters</a>
-               <a id="thesis-selector" onclick="switchPubs('thesis')">Theses</a>
             </div>
 
-            <div id="journal-wrapper">
-               <div id="pubs-j" class="list"></div>
+            <div class="tabs" role="group" aria-label="Publication type">
+               <button type="button" aria-pressed="true" aria-controls="pubs-j">Journal Articles</button>
+               <button type="button" aria-pressed="false" aria-controls="pubs-chapter">Book Chapters</button>
+               <button type="button" aria-pressed="false" aria-controls="pubs-theses">Theses</button>
             </div>
 
-            <div id="chapter-wrapper" style="display:none;">
-               <div id="pubs-chapter" class="list"></div>
-            </div>
+            <div id="pubs-j" class="list"></div>
+            <div id="pubs-chapter" class="list" hidden></div>
+            <div id="pubs-theses" class="list" hidden></div>
 
-            <div id="thesis-wrapper" style="display:none;">
-               <div id="pubs-theses" class="list"></div>
-            </div>
+            <noscript><p>The publication list needs JavaScript. See <a href="https://scholar.google.ca/citations?user=_ajcbxwAAAAJ">Google Scholar</a> or <a href="https://orcid.org/0000-0003-1719-7105">ORCID</a> for the full list.</p></noscript>
          </div>
+      </section>
 
-      <script>
-            const populatePubs = async function (searchTerm = null) {
-               try {
-                  const articleRes = await fetch("https://raw.githubusercontent.com/tsipkens/tsipkens.github.io/main/js/article.json");
-                  if (articleRes.ok) {
-                     const data = await articleRes.json();
-                     const di2 = writeArticles(data, true, searchTerm);
-                     addItems('pubs-j', di2);
-                  }
-               } catch (e) { console.error("Failed to load articles", e); }
+      <section id="edu">
+         <h2>Education</h2>
+         <ul class="pub-grid">
+            <li class="list-entry">
+               <p>2019</p>
+               <p class="pub-title"><b>Doctor of Philosophy</b></p>
+               <p>Mechanical and Mechatronics Engineering<br>University of Waterloo, Waterloo, Canada</p>
+            </li>
+            <li class="list-entry">
+               <p>2015</p>
+               <p class="pub-title"><b>Masters of Applied Science</b></p>
+               <p>Mechanical Engineering<br>University of Waterloo, Waterloo, Canada</p>
+            </li>
+            <li class="list-entry">
+               <p>2012</p>
+               <p class="pub-title"><b>Bachelor of Applied Science</b></p>
+               <p>Mechanical Engineering<br>University of Waterloo, Waterloo, Canada</p>
+            </li>
+         </ul>
+      </section>
 
-               try {
-                  const chapterRes = await fetch("https://raw.githubusercontent.com/tsipkens/tsipkens.github.io/main/js/chapter.json");
-                  if (chapterRes.ok) {
-                     const data = await chapterRes.json();
-                     const di2 = writer(data, ['<p>', 'author', '.', 'title', '.', '<i>', 'booktitle', '</i>', '.', 'publisher', ' ', '(', 'year', ')', '.', 'doi', '</p>'], false, searchTerm);
-                     addItems('pubs-chapter', di2);
-                  }
-               } catch (e) { console.error("Failed to load chapters", e); }
-
-               try {
-                  const thesisRes = await fetch("https://raw.githubusercontent.com/tsipkens/tsipkens.github.io/main/js/thesis.json");
-                  if (thesisRes.ok) {
-                     const data = await thesisRes.json();
-                     const di2 = writer(data, ['<p>', 'author', '.', 'title', '.', 'type', '.', 'school', '.', '(', 'year', ')', '.', 'doi', '</p>'], false, searchTerm);
-                     addItems('pubs-theses', di2);
-                  }
-               } catch (e) { console.error("Failed to load theses", e); }
-            };
-
-            populatePubs();
-
-            const node = document.getElementById("filtBox");
-            node.addEventListener("keyup", function (event) {
-               if (event.key === "Enter") { populatePubs(node.value); }
-            });
-            node.addEventListener("focusout", function (event) {
-               populatePubs(node.value);
-            });
-
-            function switchPubs(id) {
-               const ids = ['journal', 'chapter', 'thesis'];
-               for (let ii in ids) {
-                  if (ids[ii] === id) {
-                     document.getElementById(ids[ii] + '-wrapper').style.display = 'block';
-                     document.getElementById(ids[ii] + '-selector').className = 'active';
-                     continue;
-                  }
-                  document.getElementById(ids[ii] + '-wrapper').style.display = 'none';
-                  document.getElementById(ids[ii] + '-selector').className = 'passive';
-               }
-            }
-         </script>
-
-      <div class="head-div">
-         <h2 id="edu">Education</h2>
-      </div>
-
-      <div id="edu-div">
-            <ul reversed class="list pub-grid">
-               <div>
-                  <li class="list-entry">
-                     <p>2019</p>
-                     <p class="pub-title">
-                        <b>Doctor of Philosophy</b>
-                     </p>
-                     <p>Mechanical and Mechatronics Engineering<br>
-                        University of Waterloo, Waterloo, Canada</p>
-                  </li>
-               </div>
-               <div>
-                  <li class="list-entry">
-                     <p>2015</p>
-                     <p class="pub-title">
-                        <b>Masters of Applied Science</b>
-                     </p>
-                     <p>Mechanical Engineering<br>
-                        University of Waterloo, Waterloo, Canada</p>
-                  </li>
-               </div>
-               <div>
-                  <li class="list-entry">
-                     <p>2012</p>
-                     <p class="pub-title">
-                        <b>Bachelor of Applied Science</b>
-                     </p>
-                     <p>Mechanical Engineering<br>
-                        University of Waterloo, Waterloo, Canada</p>
-                  </li>
-               </div>
-            </ul>
-         </div>
-
-      <div class="head-div">
-         <h2 id="code">Codes</h2>
-      </div>
-
-      <div id="code-div">
-            <p>
-               As part of many of my projects, I have code available for use by researchers. Please refer to my <a href="https://github.com/tsipkens">GitHub page</a> for more details. Some sample projects are listed below.
-            </p>
-            <ul id="userRepos" class="pub-grid"></ul>
-            <p class="post-pub">
-               <a href="https://github.com/tsipkens"><i class="fa-solid fa-up-right-from-square" style="font-size:11pt;"></i> More repositories</a>
-            </p>
-         </div>
+      <section id="code">
+         <h2>Codes</h2>
+         <p>
+            As part of many of my projects, I have code available for use by researchers. Please refer to my <a href="https://github.com/tsipkens">GitHub page</a> for more details. Some sample projects are listed below.
+         </p>
+         <ul id="userRepos" class="pub-grid"></ul>
+         <p class="post-pub">
+            <a href="https://github.com/tsipkens"><i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i> More repositories</a>
+         </p>
+      </section>
 
    </main>
 
@@ -304,46 +219,5 @@
          <a href="#">Back to top</a>
       </div>
    </footer>
-
-   <script>
-      /* highlight the section being read in the top bar and the sidebar */
-      function scrollFunction() {
-         let current = null;
-         const line = window.innerHeight * 0.4;
-         ['about', 'pubs', 'edu', 'code'].forEach(function (id) {
-            const el = document.getElementById(id);
-            if (el && el.getBoundingClientRect().top < line) current = id;
-         });
-         document.querySelectorAll('[data-nav]').forEach(function (a) {
-            a.classList.toggle('current', a.dataset.nav === current);
-         });
-      }
-      window.addEventListener('scroll', scrollFunction, { passive: true });
-
-      /* sidebar menu (small screens) */
-      const drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim');
-      const menuBtn = document.getElementById('menuBtn'), menuClose = document.getElementById('menuClose');
-      function setMenu(open) {
-         drawer.classList.toggle('open', open);
-         scrim.classList.toggle('show', open);
-         drawer.toggleAttribute('inert', !open);
-         menuBtn.setAttribute('aria-expanded', String(open));
-         document.body.classList.toggle('no-scroll', open);
-         (open ? menuClose : menuBtn).focus({ preventScroll: true });
-      }
-      menuBtn.addEventListener('click', () => setMenu(true));
-      menuClose.addEventListener('click', () => setMenu(false));
-      scrim.addEventListener('click', () => setMenu(false));
-      drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) setMenu(false); });
-      window.matchMedia('(min-width: 761px)').addEventListener('change', e => { if (e.matches && drawer.classList.contains('open')) setMenu(false); });
-
-      /* initial state; the toggle only animates after this first paint */
-      document.addEventListener('DOMContentLoaded', () => {
-         applyTheme();
-         scrollFunction();
-         requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('theme').classList.add('ready')));
-      });
-   </script>
 </body>
 </html>

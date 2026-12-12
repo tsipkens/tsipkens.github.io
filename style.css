@@ -1,27 +1,32 @@
 /* Timothy Sipkens: site styles
-   Brand: Leaf #469C56 · Lime #B6FF2E (dark mode) · Ink #0E1510 · Outfit throughout
+   Brand: Emerald #13895F · Forest #1D4A3E · Mint #9BCF86 · Lime #B6FF2E (dark mode) · Ink #0E1510 · Outfit throughout
    Shares its structure, line weight (1.25pt) and day/night toggle with the aerosol icon project. */
 
 :root {
   color-scheme: light;
 
   /* brand */
-  --c1: #469C56;   /* Leaf */
+  --c1: #13895F;   /* Emerald */
   --c2: #B6FF2E;   /* Lime (dark mode accent) */
+  --c3: #1D4A3E;   /* Forest (selected tab, own name) */
+  --c4: #9BCF86;   /* Mint (text selection) */
   --c5: #FF5733;   /* Ember (rare, alerts only) */
 
   /* surfaces + text */
   --background-color: #FFFFFF;
   --foreground-color: #0E1510;
   --muted: #5A665C;
-  --line: #E1E8E2;
-  --hover: #F1F6F1;
-  --tile: #F6F9F6;
-  --tile-hover: #EAF3EA;
-  --pill: #F6F9F6;
+  --line: #DCE7E0;
+  --hover: #EEF5F1;
+  --tile: #F3F8F5;
+  --tile-hover: #E6F2EB;
+  --pill: #F3F8F5;
 
   --accent: var(--c1);
-  --link: color-mix(in srgb, var(--c1) 95%, #000000);   /* a touch deeper so link text stays readable on white */
+  --link: #0F7A55;                 /* deeper emerald so link text passes AA on white (5.3:1) */
+  --strong: var(--c3);             /* selected tab, own name in author lists */
+  --strong-text: #FFFFFF;
+  --select: color-mix(in srgb, var(--c4) 55%, transparent);
 
   /* type scale: four sizes plus the hero title */
   --fs-sm: 0.875rem;   /* 14px: details, buttons, counts, footer */
@@ -46,6 +51,9 @@
   --pill: #000000;
   --accent: var(--c2);
   --link: var(--c2);
+  --strong: var(--foreground-color);
+  --strong-text: var(--background-color);
+  --select: color-mix(in srgb, var(--c2) 30%, transparent);
 }
 
 * { padding: 0; margin: 0; box-sizing: border-box; }
@@ -67,7 +75,7 @@ button { cursor: pointer; }
 b { font-weight: 600; }
 ul, ol { list-style: none; }
 
-::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+::selection { background: var(--select); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -377,7 +385,30 @@ h2 {
 }
 
 .tabs button:hover { color: var(--foreground-color); background: var(--hover); }
-.tabs button[aria-pressed="true"] { background: var(--foreground-color); color: var(--background-color); }
+.tabs button[aria-pressed="true"] { background: var(--strong); color: var(--strong-text); }
+
+/* tabs on the left, a quiet "copy list" text button on the right */
+.pubs-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin: 0 0 12px; }
+.pubs-bar .tabs { margin: 0; }
+
+.copy-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  transition: var(--fade);
+}
+
+.copy-list:hover { color: var(--foreground-color); background: var(--hover); }
+.copy-list i { color: var(--accent); }
 
 /* ---------- year groups: the heading is a button, and the group expands and collapses smoothly ---------- */
 .year-head { margin: 20px 0 10px; font-size: var(--fs-lg); }
@@ -462,7 +493,7 @@ p.list-title a { color: inherit; }
 .idx { margin-right: 2px; }
 .year-head .num { margin-left: 0.6em; }
 .list-entry .meta { color: var(--muted); line-height: 1.25; }
-.list-entry .meta b { color: var(--foreground-color); font-weight: 600; }
+.list-entry .meta b { color: var(--strong); font-weight: 600; }
 .fa-award { color: var(--accent); }
 
 /* bottom row of a card: DOI and honours on the left, copy buttons pushed right */

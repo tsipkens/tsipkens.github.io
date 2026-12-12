@@ -165,10 +165,13 @@
                <i class="fas fa-search" aria-hidden="true"></i>
             </div>
 
-            <div class="tabs" role="group" aria-label="Publication type">
-               <button type="button" aria-pressed="true" aria-controls="pubs-j">Journal Articles</button>
-               <button type="button" aria-pressed="false" aria-controls="pubs-chapter">Book Chapters</button>
-               <button type="button" aria-pressed="false" aria-controls="pubs-theses">Theses</button>
+            <div class="pubs-bar">
+               <div class="tabs" role="group" aria-label="Publication type">
+                  <button type="button" aria-pressed="true" aria-controls="pubs-j">Journal Articles</button>
+                  <button type="button" aria-pressed="false" aria-controls="pubs-chapter">Book Chapters</button>
+                  <button type="button" aria-pressed="false" aria-controls="pubs-theses">Theses</button>
+               </div>
+               <button type="button" class="copy-list" id="copyList" title="Copy the listed publications (formatted for pasting into Word)"><i class="fa-regular fa-copy" aria-hidden="true"></i><span>Copy list</span></button>
             </div>
 
             <div id="pubs-j" class="list"></div>

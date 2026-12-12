@@ -85,6 +85,35 @@
     txt: { icon: 'align-left', label: 'Copy citation as text', text: plainCitation },
   };
 
+  /* Whole-list citation (for pasting into a CV): numbered (J20, B1, T2), full author list, own name bold,
+     title in quotes, journal/book italic. `html` switches between rich text (bold/italic and the DOI link
+     survive a paste into Word) and plain text. */
+  const LIST_PREFIX = { journal: 'J', chapter: 'B', thesis: 'T' };
+
+  const listEntry = ({ e, d }, kind, html) => {
+    const label = `${LIST_PREFIX[kind]}${d}.`;
+    if (!html) return `${label}\t${listCitation(e, kind, false)}`;
+    /* hanging indent with the label in grey, like a numbered list, but plain text Word won't renumber */
+    return `<p style="margin:0 0 6pt 0.45in;text-indent:-0.45in"><span style="color:#8A8A8A">${label}</span>`
+      + `<span style="mso-tab-count:1">&#9;</span>${listCitation(e, kind, true)}</p>`;
+  };
+
+  const listCitation = (e, kind, html) => {
+    const t = html ? esc : s => String(s ?? '');
+    const it = s => (s && html ? `<i>${t(s)}</i>` : t(s));
+    let authors = t(authorList(e.author).join(', '));
+    if (html) authors = authors.replace(OWN_NAME, '<b>$1</b>');
+    /* rich text: short DOI (no https://doi.org/) as a link; plain text: the full URL, since it can't link */
+    const link = !e.doi ? '' : html ? ` <a href="${url(e.doi)}">${esc(doiText(e.doi))}</a>` : ` ${e.doi}`;
+    const where = {
+      journal: `${it(e.journal)} ${t(joined([e.volume, e.pages], ', '))}`.trim(),
+      chapter: joined([it(e.booktitle), e.pages && `pp. ${t(e.pages)}`, t(e.publisher)], ', '),
+      thesis: joined([t(e.type), t(e.school)], ', '),
+    }[kind];
+    const title = sentenceCase(e.title).replace(/[.\s]+$/, '');
+    return `${authors}. "${t(title)}." ${where} (${t(e.year)}).${link}`;
+  };
+
   const copyButtons = n => Object.entries(COPY).map(([kind, c]) =>
     `<button type="button" class="little-icon" data-copy="${kind}" data-n="${n}" aria-label="${c.label}" title="${c.label}">${icon(c.icon)}</button>`
   ).join('');
@@ -166,6 +195,7 @@
   };
 
   const loaded = {};   // kind -> [{ e, n }], newest first, numbered from the full list
+  const shown = {};    // panel id -> { kind, items } currently matching the search
 
   async function load(kind) {
     try {
@@ -183,6 +213,7 @@
       if (!loaded[kind]) continue;
       const items = (terms.length ? loaded[kind].filter(({ e }) => matches(e, terms)) : loaded[kind])
         .map((it, i, all) => ({ ...it, d: all.length - i }));   // d = number shown, counted from the current results
+      shown[target] = { kind, items };
       $(target).innerHTML = listHTML(items, TEMPLATES[kind], { grouped, expandAll: terms.length > 0 });
     }
   }
@@ -240,6 +271,29 @@
         btn.innerHTML = icon('check');
         setTimeout(() => { btn.innerHTML = original; }, 1000);
       }
+    });
+
+    /* copy every publication in the open tab that matches the search, as a list for a CV.
+       HTML keeps bold/italic when pasted into Word; plain text is the fallback. */
+    const copyAll = $('copyList');
+    copyAll.addEventListener('click', async () => {
+      const tab = panels.querySelector('.tabs [aria-pressed="true"]');
+      const { kind, items = [] } = shown[tab.getAttribute('aria-controls')] || {};
+      if (!items.length) return;
+      const html = items.map(it => listEntry(it, kind, true)).join('');
+      const text = items.map(it => listEntry(it, kind, false)).join('\n');
+      try {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([text], { type: 'text/plain' }),
+        })]);
+      } catch {
+        await navigator.clipboard.writeText(text);
+      }
+      const label = copyAll.querySelector('span');
+      const original = label.textContent;
+      label.textContent = `Copied ${items.length}`;
+      setTimeout(() => { label.textContent = original; }, 1500);
     });
 
     /* publication type switch */

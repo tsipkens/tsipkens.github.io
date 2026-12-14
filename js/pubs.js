@@ -37,7 +37,9 @@
     if (list.length <= 3) out = list.join(', ');
     else {
       const own = list.findIndex(a => a.match(OWN_NAME));
-      out = own > 1 ? `${list[0]}, …, ${list[own]}, et al.` : `${list[0]}, ${list[1]}, et al.`;
+      if (own === 2) out = `${list.slice(0, 3).join(', ')}, et al.`;        // third author: show all three
+      else if (own > 2) out = `${list[0]}, …, ${list[own]}, et al.`;
+      else out = `${list[0]}, ${list[1]}, et al.`;
     }
     return esc(out).replace(OWN_NAME, '<b>$1</b>').replace(/\*/g, '<b>*</b>');
   };
@@ -73,7 +75,8 @@
 
   /* ---------- topics ---------- */
   /* Topic chips above the journal list. Each topic gathers one or more tags from article-doi.yaml;
-     topics with no papers (in the current search) are not shown. */
+     topics with no papers (in the current search) are not shown. Several topics can be chosen at once
+     (a paper in any of them is shown); with none chosen, every paper is shown. */
   const TOPICS = [
     { key: 'lii', label: 'Laser-induced incandescence', tags: ['#lii'] },
     { key: 'ppe', label: 'Filtration & masks', tags: ['#ppe'] },
@@ -84,13 +87,13 @@
     { key: 'md', label: 'Molecular dynamics', tags: ['#md'] },
     { key: 'marine', label: 'Marine', tags: ['#marine'] },
   ];
-  let topic = 'all';
+  const chosenTopics = new Set();   // topic keys; empty = all
 
   const inTopic = (e, key) => {
-    if (key === 'all') return true;
     const own = (e.tags || '').split(/\s+/);
     return TOPICS.find(t => t.key === key)?.tags.some(t => own.includes(t)) ?? false;
   };
+  const inChosenTopics = e => !chosenTopics.size || [...chosenTopics].some(key => inTopic(e, key));
 
   /* ======================================================================
      2. Citations (copy buttons)
@@ -174,7 +177,7 @@
   const TEMPLATES = {
     journal: (e, n, d) => `
       <p class="card-title"><span class="idx num">${d}.</span> ${esc(sentenceCase(e.title))}</p>
-      <p class="meta">${shortAuthorsHTML(e.author)} · <i>${esc(e.journal)}</i></p>
+      <p class="card-meta">${shortAuthorsHTML(e.author)} · <i>${esc(e.journal)}</i></p>
       <div class="entry-foot">${doiLink(e.doi)}${honours(e.honours)}<div class="card-actions">${badge(e.tags)}${copyButtons(n)}</div></div>`,
 
     chapter: e => `<p>${joined([
@@ -247,12 +250,12 @@
       if (!loaded[kind]) continue;
       let items = terms.length ? loaded[kind].filter(({ e }) => matches(e, terms)) : loaded[kind];
       if (kind === 'journal') {
-        renderTopics(items);   // counts reflect the search, before the topic is applied
-        items = items.filter(({ e }) => inTopic(e, topic));
+        renderTopics(items);   // counts reflect the search, before the topics are applied
+        items = items.filter(({ e }) => inChosenTopics(e));
       }
       items = items.map((it, i, all) => ({ ...it, d: all.length - i }));   // d = number shown, counted from the current results
       shown[target] = { kind, items };
-      const filtered = terms.length > 0 || (kind === 'journal' && topic !== 'all');
+      const filtered = terms.length > 0 || (kind === 'journal' && chosenTopics.size > 0);
       $(target).innerHTML = listHTML(items, TEMPLATES[kind], { grouped, expandAll: filtered });
     }
   }
@@ -260,11 +263,11 @@
   function renderTopics(items) {
     const root = $('topics');
     if (!root) return;
-    const chips = [{ key: 'all', label: 'All' }, ...TOPICS]
+    const chips = TOPICS
       .map(t => ({ ...t, count: items.filter(({ e }) => inTopic(e, t.key)).length }))
-      .filter(t => t.count || t.key === 'all' || t.key === topic);
+      .filter(t => t.count || chosenTopics.has(t.key));
     root.innerHTML = '<span class="topics-label">Topic</span>' + chips.map(t =>
-      `<button type="button" data-topic="${t.key}" aria-pressed="${t.key === topic}">${esc(t.label)} <span class="topic-count">${t.count}</span></button>`
+      `<button type="button" data-topic="${t.key}" aria-pressed="${chosenTopics.has(t.key)}">${esc(t.label)} <span class="topic-count">${t.count}</span></button>`
     ).join('');
   }
 
@@ -359,13 +362,19 @@
       $('topics').hidden = chosen.getAttribute('aria-controls') !== 'pubs-j';   // topics apply to journal articles only
     });
 
-    /* topic chips (re-rendered with each search, so focus is put back on the chosen chip) */
+    /* topic chips toggle on and off (re-rendered with each search, so focus is put back on the clicked chip) */
     $('topics').addEventListener('click', ev => {
       const chip = ev.target.closest('[data-topic]');
       if (!chip) return;
-      topic = chip.dataset.topic;
+      const key = chip.dataset.topic;
+      if (!chosenTopics.delete(key)) chosenTopics.add(key);
+      /* keep the topics in the address (?topic=lii,ppe) so a filtered list can be shared; the #section stays */
+      const params = new URLSearchParams(location.search);
+      if (chosenTopics.size) params.set('topic', [...chosenTopics].join(',')); else params.delete('topic');
+      const query = params.toString().replace(/%2C/gi, ',');
+      history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
       render($('filtBox').value);
-      $('topics').querySelector(`[data-topic="${topic}"]`)?.focus();
+      $('topics').querySelector(`[data-topic="${key}"]`)?.focus();
     });
 
     /* search as you type */
@@ -375,6 +384,11 @@
       timer = setTimeout(() => render(ev.target.value), 150);
     });
 
+    /* a shared link such as ?topic=lii,ppe#pubs opens with those topics chosen; unknown topics are ignored */
+    (new URLSearchParams(location.search).get('topic') || '').split(',')
+      .filter(key => TOPICS.some(t => t.key === key))
+      .forEach(key => chosenTopics.add(key));
+
     Promise.all(Object.keys(SOURCES).map(load)).then(() => render($('filtBox').value));
   }
 
@@ -382,11 +396,13 @@
      6. GitHub repositories
      ====================================================================== */
 
+  /* js/repos.json lists the featured repositories in display order, with any text that should override
+     GitHub's (description, languages) and extra links (papers, apps). The GitHub API adds stars, forks,
+     licence and site. If the API fails or is rate-limited, the cards are drawn from repos.json alone. */
   const USER = 'tsipkens';
-  const REPOS = new Set(['atems', 'py-atems', 'aerosol-icon-project', 'cmap', 'bidias', 'tfer-pma', 'pydias', 'autils', 'aubos']);
   const CACHE_MS = 60 * 60 * 1000;   // the unauthenticated GitHub API allows only 60 requests/hour per visitor
 
-  async function fetchRepos() {
+  async function fetchRepos(names) {
     const key = `repos:${USER}`;
     try {
       const hit = JSON.parse(sessionStorage.getItem(key));
@@ -395,7 +411,7 @@
 
     const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100`);
     if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
-    const repos = (await res.json()).filter(r => REPOS.has(r.name))
+    const repos = (await res.json()).filter(r => names.has(r.name))
       .map(({ name, html_url, description, language, stargazers_count, forks_count, license, homepage, has_pages }) => {
         let site = homepage || (has_pages ? `https://${USER}.github.io/${name}/` : '');
         if (site && !/^https?:\/\//i.test(site)) site = `https://${site}`;   // homepage is sometimes typed without a scheme
@@ -411,10 +427,11 @@
 
   const repoCard = r => card(`
     <p class="card-title"><a href="${url(r.html_url)}">${esc(r.name)}</a></p>
-    <p class="repo-desc">${esc(r.description)}</p>
+    ${r.description ? `<p class="card-meta">${esc(r.description)}</p>` : ''}
     <div class="entry-foot repo-foot">
-      ${r.language ? `<span class="repo-lang">${esc(r.language)}</span>` : ''}
+      ${r.languages ? `<span class="repo-lang">${esc(r.languages)}</span>` : ''}
       ${repoStat(r.html_url, 'code', '', 'fa-solid', 'Repository')}
+      ${(r.links || []).map(l => repoStat(l.url, 'file-lines', '', 'fa-regular', esc(l.label))).join('')}
       ${r.stargazers_count ? repoStat(`${r.html_url}/stargazers`, 'star', r.stargazers_count, 'far') : ''}
       ${r.forks_count ? repoStat(`${r.html_url}/network/members`, 'code-branch', r.forks_count, 'fas') : ''}
       ${r.license ? repoStat(r.html_url, 'scale-balanced', '', 'fa-solid', `Licence: ${esc(r.license)}`) : ''}
@@ -424,8 +441,32 @@
   async function initRepos() {
     const root = $('userRepos');
     if (!root) return;
-    try { root.innerHTML = (await fetchRepos()).map(repoCard).join(''); }
-    catch (err) { console.error('Error fetching GitHub repositories:', err); }
+
+    let featured;
+    try {
+      const res = await fetch('js/repos.json');
+      if (!res.ok) throw new Error(`repos.json responded ${res.status}`);
+      featured = await res.json();
+    } catch (err) { console.error('Failed to load repos.json', err); return; }
+
+    let live = [];
+    try { live = await fetchRepos(new Set(featured.map(f => f.name))); }
+    catch (err) { console.warn('GitHub API unavailable; showing repos.json only.', err); }
+
+    /* repos.json text wins over GitHub's; GitHub fills in whatever repos.json leaves out */
+    const merged = featured.map(f => {
+      const g = live.find(r => r.name === f.name) || {};
+      return {
+        ...g,
+        name: f.name,
+        html_url: g.html_url || `https://github.com/${USER}/${f.name}`,
+        description: f.description || g.description || '',
+        languages: f.languages || g.language || '',
+        links: f.links || [],
+        site: f.site || g.site || '',
+      };
+    });
+    root.innerHTML = merged.map(repoCard).join('');
   }
 
   initPublications();

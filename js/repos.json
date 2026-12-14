@@ -1,0 +1,34 @@
+[
+  {
+    "name": "atems",
+    "description": "Analysis tools for TEM images of soot: projected area, perimeter, primary particle size.",
+    "languages": "MATLAB · Python",
+    "links": [{ "label": "JOSS paper", "url": "https://doi.org/10.21105/joss.06416" }]
+  },
+  {
+    "name": "bidias",
+    "description": "Bidimensional inversion of tandem aerosol measurements, such as PMA–DMA.",
+    "languages": "MATLAB · Python",
+    "links": []
+  },
+  {
+    "name": "aerosol-icon-project",
+    "description": "An open icon set for aerosol instruments, as SVG and PPTX.",
+    "languages": "SVG · PPTX",
+    "links": []
+  },
+  {
+    "name": "cmap",
+    "description": "Perceptually uniform colormaps for MATLAB, compiled and custom.",
+    "languages": "MATLAB",
+    "links": []
+  },
+  {
+    "name": "tfer-pma",
+    "links": [{ "label": "Paper", "url": "https://doi.org/10.1080/02786826.2019.1680794" }]
+  },
+  { "name": "py-atems" },
+  { "name": "pydias" },
+  { "name": "autils" },
+  { "name": "aubos" }
+]

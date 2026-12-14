@@ -514,17 +514,17 @@ h2 {
 .num { color: var(--muted); font-size: var(--fs-sm); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .idx { margin-right: 2px; }
 .year-head .num { margin-left: 0.6em; }
-.list-entry .meta { color: var(--muted); line-height: 1.25; }
-.list-entry .meta b { color: var(--foreground-color); font-weight: 600; }
+/* secondary text under every card title (authors · journal, degree details, repo description): small and muted */
+.list-entry .card-meta { color: var(--muted); font-size: var(--fs-sm); line-height: 1.25; }
+.list-entry .card-meta b { color: var(--foreground-color); font-weight: 600; }
 .fa-award { color: var(--accent); }
 
 /* bottom row of a card: DOI and honours on the left, copy buttons pushed right */
 .entry-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: auto; padding-top: 3px; }
 
-/* repository cards: two per row, muted description, then language · repo (</>) · stars · forks · licence · site */
+/* repository cards: two per row, then language · repo (</>) · papers (document icons) · stars · forks · licence · site */
 #userRepos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .repo-card { padding: 14px 16px 12px; }
-.repo-desc { color: var(--muted); line-height: 1.3; }
 .repo-foot { gap: 2px 14px; padding-top: 6px; }
 .repo-foot .little-icon { padding: 0; }
 .repo-lang { color: var(--muted); }

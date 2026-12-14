@@ -436,7 +436,7 @@
       ${r.forks_count ? repoStat(`${r.html_url}/network/members`, 'code-branch', r.forks_count, 'fas') : ''}
       ${r.license ? repoStat(r.html_url, 'scale-balanced', '', 'fa-solid', `Licence: ${esc(r.license)}`) : ''}
       ${r.site ? repoStat(r.site, 'globe', '', 'fa-solid', 'Project site') : ''}
-    </div>`, ' repo-card');
+    </div>`);
 
   async function initRepos() {
     const root = $('userRepos');

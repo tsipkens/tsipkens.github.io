@@ -30,7 +30,8 @@
   };
 
   /* Compact form for cards: up to three authors in full ("A, B, C"), otherwise the first two and
-     "et al." If the site owner is further down the list, their name is kept: "A, …, Sipkens, et al." */
+     "et al." If the site owner is further down the list, their name is kept: "A, …, Sipkens, et al.",
+     or just "A, …, Sipkens" when they are the last author. */
   const shortAuthorsHTML = s => {
     const list = authorList(s);
     let out;
@@ -38,7 +39,7 @@
     else {
       const own = list.findIndex(a => a.match(OWN_NAME));
       if (own === 2) out = `${list.slice(0, 3).join(', ')}, et al.`;        // third author: show all three
-      else if (own > 2) out = `${list[0]}, …, ${list[own]}, et al.`;
+      else if (own > 2) out = `${list[0]}, …, ${list[own]}${own === list.length - 1 ? '' : ', et al.'}`;
       else out = `${list[0]}, ${list[1]}, et al.`;
     }
     return esc(out).replace(OWN_NAME, '<b>$1</b>').replace(/\*/g, '<b>*</b>');

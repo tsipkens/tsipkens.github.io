@@ -29,6 +29,19 @@
     return esc(list.join(', ')).replace(OWN_NAME, '<b>$1</b>').replace(/\*/g, '<b>*</b>');
   };
 
+  /* Compact form for cards: up to three authors in full ("A, B, C"), otherwise the first two and
+     "et al." If the site owner is further down the list, their name is kept: "A, …, Sipkens, et al." */
+  const shortAuthorsHTML = s => {
+    const list = authorList(s);
+    let out;
+    if (list.length <= 3) out = list.join(', ');
+    else {
+      const own = list.findIndex(a => a.match(OWN_NAME));
+      out = own > 1 ? `${list[0]}, …, ${list[own]}, et al.` : `${list[0]}, ${list[1]}, et al.`;
+    }
+    return esc(out).replace(OWN_NAME, '<b>$1</b>').replace(/\*/g, '<b>*</b>');
+  };
+
   /* ---------- titles ---------- */
   /* Converts Title Case / ALL CAPS titles to sentence case; leaves sentence-case titles and acronyms alone. */
   const sentenceCase = (title = '') => {
@@ -56,6 +69,27 @@
   const matches = (e, terms) => {
     const h = haystack(e);
     return terms.every(t => (t[0] === '-' ? !h.includes(t.slice(1)) : h.includes(t)));
+  };
+
+  /* ---------- topics ---------- */
+  /* Topic chips above the journal list. Each topic gathers one or more tags from article-doi.yaml;
+     topics with no papers (in the current search) are not shown. */
+  const TOPICS = [
+    { key: 'lii', label: 'Laser-induced incandescence', tags: ['#lii'] },
+    { key: 'ppe', label: 'Filtration & masks', tags: ['#ppe'] },
+    { key: 'tandem', label: 'Tandem & bivariate', tags: ['#tandem', '#bidimensional'] },
+    { key: 'review', label: 'Reviews', tags: ['#review'] },
+    { key: 'aviation', label: 'Aviation', tags: ['#aviation'] },
+    { key: 'tem', label: 'Electron microscopy', tags: ['#tem'] },
+    { key: 'md', label: 'Molecular dynamics', tags: ['#md'] },
+    { key: 'marine', label: 'Marine', tags: ['#marine'] },
+  ];
+  let topic = 'all';
+
+  const inTopic = (e, key) => {
+    if (key === 'all') return true;
+    const own = (e.tags || '').split(/\s+/);
+    return TOPICS.find(t => t.key === key)?.tags.some(t => own.includes(t)) ?? false;
   };
 
   /* ======================================================================
@@ -139,8 +173,8 @@
 
   const TEMPLATES = {
     journal: (e, n, d) => `
-      <p class="list-title"><span class="idx num">${d}.</span> <b>${esc(sentenceCase(e.title))}</b></p>
-      <p class="meta">${authorsHTML(e.author)}, <i>${esc(e.journal)}</i> ${esc(joined([e.volume, e.pages], ', '))} (${esc(e.year)}).</p>
+      <p class="card-title"><span class="idx num">${d}.</span> ${esc(sentenceCase(e.title))}</p>
+      <p class="meta">${shortAuthorsHTML(e.author)} · <i>${esc(e.journal)}</i></p>
       <div class="entry-foot">${doiLink(e.doi)}${honours(e.honours)}<div class="card-actions">${badge(e.tags)}${copyButtons(n)}</div></div>`,
 
     chapter: e => `<p>${joined([
@@ -211,11 +245,27 @@
     const terms = parseQuery(query);
     for (const [kind, { target, grouped }] of Object.entries(SOURCES)) {
       if (!loaded[kind]) continue;
-      const items = (terms.length ? loaded[kind].filter(({ e }) => matches(e, terms)) : loaded[kind])
-        .map((it, i, all) => ({ ...it, d: all.length - i }));   // d = number shown, counted from the current results
+      let items = terms.length ? loaded[kind].filter(({ e }) => matches(e, terms)) : loaded[kind];
+      if (kind === 'journal') {
+        renderTopics(items);   // counts reflect the search, before the topic is applied
+        items = items.filter(({ e }) => inTopic(e, topic));
+      }
+      items = items.map((it, i, all) => ({ ...it, d: all.length - i }));   // d = number shown, counted from the current results
       shown[target] = { kind, items };
-      $(target).innerHTML = listHTML(items, TEMPLATES[kind], { grouped, expandAll: terms.length > 0 });
+      const filtered = terms.length > 0 || (kind === 'journal' && topic !== 'all');
+      $(target).innerHTML = listHTML(items, TEMPLATES[kind], { grouped, expandAll: filtered });
     }
+  }
+
+  function renderTopics(items) {
+    const root = $('topics');
+    if (!root) return;
+    const chips = [{ key: 'all', label: 'All' }, ...TOPICS]
+      .map(t => ({ ...t, count: items.filter(({ e }) => inTopic(e, t.key)).length }))
+      .filter(t => t.count || t.key === 'all' || t.key === topic);
+    root.innerHTML = '<span class="topics-label">Topic</span>' + chips.map(t =>
+      `<button type="button" data-topic="${t.key}" aria-pressed="${t.key === topic}">${esc(t.label)} <span class="topic-count">${t.count}</span></button>`
+    ).join('');
   }
 
   /* Structured data so search engines can read the publication list, which is loaded with JavaScript. */
@@ -306,6 +356,16 @@
         b.setAttribute('aria-pressed', on);
         $(b.getAttribute('aria-controls')).hidden = !on;
       });
+      $('topics').hidden = chosen.getAttribute('aria-controls') !== 'pubs-j';   // topics apply to journal articles only
+    });
+
+    /* topic chips (re-rendered with each search, so focus is put back on the chosen chip) */
+    $('topics').addEventListener('click', ev => {
+      const chip = ev.target.closest('[data-topic]');
+      if (!chip) return;
+      topic = chip.dataset.topic;
+      render($('filtBox').value);
+      $('topics').querySelector(`[data-topic="${topic}"]`)?.focus();
     });
 
     /* search as you type */
@@ -345,20 +405,21 @@
     return repos;
   }
 
-  const repoStat = (href, glyph, label, style) =>
-    `<span class="list-after"><a class="little-icon" href="${url(href)}">${icon(glyph, style)} ${esc(label)}</a></span>`;
+  /* small icon link with an optional label (stars, forks); `title` (already escaped) names icon-only links */
+  const repoStat = (href, glyph, label, style, title = '') =>
+    `<a class="little-icon" href="${url(href)}"${title ? ` title="${title}" aria-label="${title}"` : ''}>${icon(glyph, style)}${label ? ` ${esc(label)}` : ''}</a>`;
 
   const repoCard = r => card(`
-    <p class="list-title"><b><a href="${url(r.html_url)}">${esc(r.name)}</a></b></p>
-    <p class="repo-desc">${esc(r.description)}<br><a href="${url(r.html_url)}">${esc(r.html_url)}</a></p>
-    
-    <div class="entry-foot">
-      ${r.language ? `<span class="list-after">${esc(r.language)}</span>` : ''}
+    <p class="card-title"><a href="${url(r.html_url)}">${esc(r.name)}</a></p>
+    <p class="repo-desc">${esc(r.description)}</p>
+    <div class="entry-foot repo-foot">
+      ${r.language ? `<span class="repo-lang">${esc(r.language)}</span>` : ''}
+      ${repoStat(r.html_url, 'code', '', 'fa-solid', 'Repository')}
       ${r.stargazers_count ? repoStat(`${r.html_url}/stargazers`, 'star', r.stargazers_count, 'far') : ''}
       ${r.forks_count ? repoStat(`${r.html_url}/network/members`, 'code-branch', r.forks_count, 'fas') : ''}
-      ${r.license ? repoStat(r.html_url, 'scale-balanced', r.license, 'fa-solid') : ''}
-      ${r.site ? repoStat(r.site, 'globe', 'Site', 'fa-solid') : ''}
-    </div>`);
+      ${r.license ? repoStat(r.html_url, 'scale-balanced', '', 'fa-solid', `Licence: ${esc(r.license)}`) : ''}
+      ${r.site ? repoStat(r.site, 'globe', '', 'fa-solid', 'Project site') : ''}
+    </div>`, ' repo-card');
 
   async function initRepos() {
     const root = $('userRepos');

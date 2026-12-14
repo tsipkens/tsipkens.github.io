@@ -267,7 +267,7 @@
       .map(t => ({ ...t, count: items.filter(({ e }) => inTopic(e, t.key)).length }))
       .filter(t => t.count || chosenTopics.has(t.key));
     root.innerHTML = '<span class="topics-label">Topic</span>' + chips.map(t =>
-      `<button type="button" data-topic="${t.key}" aria-pressed="${chosenTopics.has(t.key)}">${esc(t.label)} <span class="topic-count">${t.count}</span></button>`
+      `<button type="button" data-topic="${t.key}" aria-pressed="${chosenTopics.has(t.key)}">${esc(t.label)}<span class="num">(${t.count})</span></button>`
     ).join('');
   }
 
@@ -431,11 +431,12 @@
     <div class="entry-foot repo-foot">
       ${r.languages ? `<span class="repo-lang">${esc(r.languages)}</span>` : ''}
       ${repoStat(r.html_url, 'code', '', 'fa-solid', 'Repository')}
-      ${(r.links || []).map(l => repoStat(l.url, 'file-lines', '', 'fa-regular', esc(l.label))).join('')}
+      ${(r.links || []).map(l => repoStat(l.url, 'file-lines', '', 'fa-regular',
+        esc(/doi\.org\//i.test(l.url) ? `${l.label}: ${doiText(l.url.replace(/^http:/i, 'https:'))}` : l.label))).join('')}
       ${r.stargazers_count ? repoStat(`${r.html_url}/stargazers`, 'star', r.stargazers_count, 'far') : ''}
       ${r.forks_count ? repoStat(`${r.html_url}/network/members`, 'code-branch', r.forks_count, 'fas') : ''}
       ${r.license ? repoStat(r.html_url, 'scale-balanced', '', 'fa-solid', `Licence: ${esc(r.license)}`) : ''}
-      ${r.site ? repoStat(r.site, 'globe', '', 'fa-solid', 'Project site') : ''}
+      ${r.site ? repoStat(r.site, 'globe', '', 'fa-solid', esc(r.site.replace(/^https?:\/\//i, '').replace(/\/$/, ''))) : ''}
     </div>`);
 
   async function initRepos() {

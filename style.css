@@ -404,8 +404,9 @@ h2 {
 
 .topics button:hover { background: var(--hover); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .topics button[aria-pressed="true"] { background: var(--strong); border-color: var(--strong); color: var(--strong-text); }
-.topic-count { margin-left: 2px; color: var(--link); font-variant-numeric: tabular-nums; }
-.topics button[aria-pressed="true"] .topic-count { color: color-mix(in srgb, var(--strong-text) 65%, var(--strong)); }
+/* the count uses the shared .num style (as on the year headings); on the filled chip it is lightened to stay readable */
+.topics .num { margin-left: 0.4em; }
+.topics button[aria-pressed="true"] .num { color: color-mix(in srgb, var(--strong-text) 70%, var(--strong)); }
 
 /* tabs on the left, a quiet "copy list" text button on the right */
 .pubs-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin: 0 0 12px; }
